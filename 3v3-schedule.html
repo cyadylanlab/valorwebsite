@@ -337,7 +337,7 @@ const isNow = t => { const n = nowET(); const s = mins(t); return n.date === EVE
 
 /* ---------- standings and playoff resolution ----------
    Cup rules: 3 points for a win, 1 for a tie. Standings ties break in this order:
-   head-to-head when exactly two teams are level on points, goal difference, fewest goals allowed,
+   results among the tied teams only (applied again to any teams still level), goal difference, fewest goals allowed,
    most goals scored, then a coin toss at headquarters. Tied playoff games are settled by golden goal
    and penalties; the sheet's "Tied playoff winner" column records who advanced. */
 const PLACE = /^(1st|2nd|3rd|4th) place$/i, SF = /^(Winner|Loser) SF([12])$/i;
@@ -354,23 +354,29 @@ function winnerOf(g) {
 function rankTable(rows, pool) {
   const gd = r => r.gf - r.ga;
   const same = (x, y) => gd(x) === gd(y) && x.ga === y.ga && x.gf === y.gf;
-  const h2h = (x, y) => { let s = 0; for (const g of pool) { if (!done2(g)) continue; if (g.a === x && g.b === y) s += Math.sign(g.sa - g.sb); if (g.a === y && g.b === x) s += Math.sign(g.sb - g.sa); } return s; };
+  /* points each team earned only in games against the other teams in the tied group */
+  const miniPts = grp => {
+    const set = new Set(grp.map(r => r.team)), m = Object.fromEntries(grp.map(r => [r.team, 0]));
+    for (const g of pool) {
+      if (!done2(g) || !set.has(g.a) || !set.has(g.b)) continue;
+      if (g.sa > g.sb) m[g.a] += 3; else if (g.sb > g.sa) m[g.b] += 3; else { m[g.a]++; m[g.b]++; }
+    }
+    return m;
+  };
+  const breakTie = grp => {
+    if (grp.length < 2) { for (const r of grp) r.toss = false; return grp; }
+    const m = miniPts(grp), vals = [...new Set(grp.map(r => m[r.team]))].sort((x, y) => y - x);
+    if (vals.length > 1) return vals.flatMap(v => breakTie(grp.filter(r => m[r.team] === v)));
+    grp.sort((x, y) => gd(y) - gd(x) || x.ga - y.ga || y.gf - x.gf || x.team.localeCompare(y.team));
+    for (const r of grp) r.toss = false;
+    for (let k = 0; k < grp.length - 1; k++) if (same(grp[k], grp[k + 1])) grp[k].toss = grp[k + 1].toss = true;
+    return grp;
+  };
   const byPts = [...rows].sort((x, y) => y.pts - x.pts || x.team.localeCompare(y.team));
   const out = [];
   for (let i = 0; i < byPts.length;) {
     let j = i; while (j < byPts.length && byPts[j].pts === byPts[i].pts) j++;
-    const grp = byPts.slice(i, j);
-    if (grp.length === 2 && h2h(grp[0].team, grp[1].team) !== 0) {
-      grp.sort((x, y) => -h2h(x.team, y.team));
-    } else {
-      grp.sort((x, y) => gd(y) - gd(x) || x.ga - y.ga || y.gf - x.gf || x.team.localeCompare(y.team));
-    }
-    for (const r of grp) r.toss = false;
-    for (let k = 0; k < grp.length - 1; k++) {
-      const two = grp.length === 2 && h2h(grp[0].team, grp[1].team) !== 0;
-      if (!two && same(grp[k], grp[k + 1])) { grp[k].toss = grp[k + 1].toss = true; }
-    }
-    out.push(...grp); i = j;
+    out.push(...breakTie(byPts.slice(i, j))); i = j;
   }
   return out;
 }
@@ -466,7 +472,7 @@ function tableHtml(D, me) {
   const rows = D.table.map((r, i) => `<tr class="${r.team === me ? "me" : ""} ${D.po.length && D.names.length > 4 && i === 3 ? "cut" : ""}"><td>${i + 1}</td><td>${esc(r.team)}${D.poolDone && r.toss ? ' <small class="toss">tied, coin toss</small>' : ""}</td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td class="hide-s">${r.gf}</td><td class="hide-s">${r.ga}</td><td>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td><td class="pts">${r.pts}</td></tr>`).join("");
   const fmt = D.names.length === 3 ? "Each team plays the other two twice. The top 2 meet in the final." : D.names.length === 5 ? "Round robin only. The team in first place wins the division." : D.names.length === 4 ? "Everyone plays a semifinal: 1st vs 4th and 2nd vs 3rd." : "The top 4 after pool play go to the final and 3rd place game.";
   return `<div class="scroll"><table class="prog"><caption>${esc(D.d)}</caption><thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th class="hide-s">GF</th><th class="hide-s">GA</th><th>GD</th><th>Pts</th></tr></thead><tbody>${rows}</tbody></table></div>
-  <p class="tablenote">${fmt} Win 3 points, tie 1. Teams level on points are separated by head-to-head result (when exactly two are tied), then goal difference, fewest goals allowed, most goals scored, then a coin toss.${D.poolDone ? "" : D.started ? " Pool play is still going." : " Standings fill in as scores are reported."}</p>`;
+  <p class="tablenote">${fmt} Win 3 points, tie 1. Teams level on points are separated by their results against each other, then goal difference, fewest goals allowed, most goals scored, then a coin toss.${D.poolDone ? "" : D.started ? " Pool play is still going." : " Standings fill in as scores are reported."}</p>`;
 }
 
 function playoffHtml(D) {
