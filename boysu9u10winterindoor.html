@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boys U9-U10 Winter Indoor 2026-27 | Virginia Valor FC</title>
+<meta name="description" content="Teams, game times and rosters for Virginia Valor FC U9-U10 Winter Indoor, Sundays, 2026-27.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#121212; --paper:#ffffff; --cream:#F7F5F0;
+  --gold:#8B7A4C; --brass:#C8B98F;
+  --line:#E2DED4; --line2:#CFC9BA; --muted:#6C6760;
+  --disp:'Big Shoulders Display','Arial Narrow','Helvetica Neue Condensed',Impact,sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --pad:clamp(18px,5vw,64px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;overflow-x:hidden}
+a{color:var(--ink)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 var(--pad)}
+.mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:500}
+h1,h2,h3{font-family:var(--disp);font-weight:900;text-transform:uppercase;line-height:.88;letter-spacing:-.01em;margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* banner */
+.banner{position:relative;background:var(--ink);color:var(--cream);overflow:hidden;padding:clamp(34px,7vw,74px) 0 clamp(4px,1vw,10px)}
+.ghost{position:absolute;right:-.14em;top:50%;transform:translateY(-50%);font-family:var(--disp);font-weight:900;
+  font-size:clamp(300px,52vw,620px);line-height:.7;color:#fff;opacity:.045;pointer-events:none;user-select:none}
+.banner .wrap{position:relative}
+.eyebrow{color:var(--brass)}
+h1{font-size:clamp(40px,13.2vw,170px);margin:.22em 0 0;max-width:100%}
+h1 .g{color:var(--gold)}
+.lede{display:flex;gap:clamp(16px,3vw,30px);margin-top:clamp(20px,3vw,32px);max-width:720px}
+.lede .rule{flex:0 0 3px;background:var(--gold)}
+.lede p{margin:0;color:#DAD6CC;font-size:clamp(15px,1.5vw,18px)}
+.jump{display:flex;flex-wrap:wrap;gap:0 clamp(16px,3vw,30px);margin-top:clamp(24px,4vw,40px);border-top:1px solid #333;padding-top:6px}
+.jump a{color:var(--cream);text-decoration:none;padding:11px 0;border-bottom:2px solid transparent;font-family:var(--mono);
+  text-transform:uppercase;letter-spacing:.12em;font-size:11px;font-weight:500;transition:border-color .15s,color .15s}
+.jump a:hover,.jump a[aria-current=page]{border-bottom-color:var(--gold);color:#fff}
+
+/* sections */
+section{padding:clamp(40px,7vw,86px) 0;border-bottom:1px solid var(--line)}
+.sechead{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.sechead h2{font-size:clamp(32px,5.6vw,58px)}
+.subhead{color:var(--muted);max-width:60ch;margin:10px 0 0;font-size:16px}
+
+/* lookup */
+#find{background:var(--cream);border-bottom:1px solid var(--line2)}
+.findgrid{display:grid;gap:clamp(24px,4vw,44px);margin-top:clamp(22px,3vw,34px)}
+.searchbox label{display:block;color:var(--gold);margin-bottom:10px;font-weight:600}
+#q{width:100%;padding:16px 16px 16px 0;border:0;border-bottom:3px solid var(--ink);background:none;border-radius:0;
+  font-family:var(--disp);font-weight:700;text-transform:uppercase;font-size:clamp(26px,4.6vw,42px);line-height:1.1}
+#q::placeholder{color:#B5AFA3}
+#q:focus{outline:none;border-bottom-color:var(--gold)}
+.hits{margin:14px 0 0;padding:0;list-style:none;max-height:300px;overflow:auto}
+.hits li+li{border-top:1px solid var(--line)}
+.hits button{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;text-align:left;padding:14px 2px;min-height:44px}
+.hits button:hover,.hits button:focus{background:#fff}
+.hits .nm{font-size:17px}
+.hits .pd{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+.sidenote{border-left:3px solid var(--brass);padding-left:18px;color:var(--muted);font-size:15px}
+.sidenote p{margin:0}
+.sidenote p+p{margin-top:12px}
+.sidenote strong{color:var(--ink);font-weight:600}
+
+.card{display:none;margin-top:clamp(26px,4vw,40px);background:var(--paper);border:1px solid var(--line2)}
+.card.on{display:block}
+.cardtop{background:var(--ink);color:var(--cream);padding:clamp(18px,3vw,26px) clamp(18px,3vw,28px);
+  display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.cardtop .who{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:clamp(26px,4.4vw,40px);line-height:.9}
+.cardtop .pod{color:var(--gold);font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:clamp(19px,2.6vw,26px);line-height:1}
+.cardtop .meta{color:var(--brass);margin-top:6px}
+.cardbody{padding:clamp(18px,3vw,28px)}
+.wklist{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.wklist li{display:grid;grid-template-columns:62px 1fr;gap:3px 16px;padding:11px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.wklist .o{grid-column:2/-1}
+@media(min-width:560px){.wklist li{grid-template-columns:62px 112px 1fr}.wklist .o{grid-column:auto}}
+.wklist .w{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--gold);font-weight:600;text-transform:uppercase}
+.wklist .w em{display:block;font-style:normal;color:var(--muted);margin-top:2px;letter-spacing:.08em}
+.wklist .t{font-family:var(--mono);font-size:15px;font-weight:600}
+.wklist .o{color:var(--muted);font-size:15px}
+.wklist .o small{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-left:6px;color:#9C978E}
+.wklist li.fin .t,.wklist li.fin .o{color:var(--gold)}
+.mates{margin-top:22px}
+.mates .mono{color:var(--gold);display:block;margin-bottom:10px;font-weight:600}
+.mates ul{margin:0;padding:0;list-style:none;columns:1;column-gap:28px;font-size:15px}
+.mates li{padding:3px 0;break-inside:avoid}
+.mates .me{font-weight:600}
+.cal{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.cal>.mono{color:var(--gold);display:block;margin-bottom:11px;font-weight:600}
+.calbtn{border:1px solid var(--ink);padding:13px 16px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+  text-transform:uppercase;font-weight:600;transition:background .15s,color .15s}
+.calbtn:hover{background:var(--ink);color:var(--cream)}
+.glinks{margin-top:15px}
+.glinks span{display:block;color:var(--muted);margin-bottom:8px}
+.glinks a{display:inline-block;border:1px solid var(--line2);padding:14px 11px;margin:0 6px 6px 0;font-family:var(--mono);
+  font-size:10px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--muted)}
+.glinks a:hover{border-color:var(--gold);color:var(--ink)}
+
+/* week lanes */
+.weektabs{display:flex;flex-wrap:wrap;gap:6px;margin:clamp(20px,3vw,30px) 0 clamp(24px,3vw,34px)}
+.weektabs button{border:1px solid var(--line2);padding:13px 15px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+  font-weight:600;text-transform:uppercase;transition:background .15s,color .15s,border-color .15s;min-height:44px}
+.weektabs button:hover{border-color:var(--ink)}
+.weektabs button[aria-pressed=true]{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.weektabs button em{display:block;font-style:normal;font-size:9px;letter-spacing:.08em;color:var(--muted);margin-top:4px}
+.weektabs button[aria-pressed=true] em{color:var(--brass)}
+.wkdate{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:clamp(20px,3vw,28px);color:var(--gold);margin-bottom:14px;line-height:1}
+.wkdate small{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:500;margin-top:8px}
+.agekey{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:10px;color:var(--muted)}
+.agekey span{display:inline-flex;align-items:center;gap:7px}
+.tag{font-style:normal;display:inline-block;padding:3px 7px 2px;background:var(--ink);color:var(--cream);font-family:var(--mono);font-size:10px;letter-spacing:.12em;font-weight:600;text-transform:uppercase;line-height:1.3}
+.tag.u10{background:var(--gold)}
+.lane{display:grid;grid-template-columns:1fr;gap:0;border-bottom:1px solid var(--line);padding:16px 0}
+.lane .clock{font-family:var(--mono);font-weight:600;line-height:1;white-space:nowrap}
+.lane .clock b{display:block;font-size:clamp(26px,4vw,38px);font-weight:600;letter-spacing:-.02em}
+.lane .clock span{display:block;font-size:10px;letter-spacing:.14em;color:var(--muted);margin-top:5px;text-transform:uppercase}
+.games{display:grid;gap:10px;padding-top:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.game{border:1px solid var(--line2);border-top:3px solid var(--ink);padding:13px 14px 15px;background:var(--paper)}
+.game.u10{border-top-color:var(--gold)}
+.game.tbd{border-style:dashed;border-top-style:solid;background:var(--cream)}
+.game .ct{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.game .lbl{display:inline-flex;align-items:center;gap:9px}
+.game .fld{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--ink)}
+.game .tm{white-space:nowrap}
+.flag{display:inline-block;width:1.2em;height:.8em;vertical-align:-.04em;margin-right:.32em;flex:none}
+.game .vs .flag{width:1.05em;height:.7em;vertical-align:.04em}
+table.season td .flag{width:18px;height:12px;vertical-align:-1px;margin-right:6px}
+table.season tbody th .flag{width:21px;height:14px;vertical-align:0;margin-right:9px}
+.wklist .o .flag{width:20px;height:13px;vertical-align:-1px;margin-right:6px}
+.pn .flag{width:26px;height:17px;vertical-align:-1px;margin-right:11px}
+.cardtop .pod .flag{width:1.15em;height:.77em;vertical-align:0;margin-right:.35em}
+.game .ct small{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.game .vs{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:clamp(19px,1.7vw,21px);line-height:1;margin-top:7px}
+.game .vs i{font-style:normal;color:var(--gold);padding:0 4px}
+.game .vs.tbd{color:var(--muted)}
+.game .sz{color:var(--muted);font-size:14px;margin-top:6px}
+
+/* season grid */
+#season{background:var(--ink);color:var(--cream);border-bottom:0}
+#season .subhead{color:#AFAAA1}
+.gridwrap{margin-top:clamp(12px,2vw,18px);overflow-x:auto;-webkit-overflow-scrolling:touch}
+.gtitle{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:22px;color:var(--gold);margin:clamp(22px,3vw,32px) 0 0}
+table.season{border-collapse:collapse;width:100%;min-width:760px}
+table.season th,table.season td{text-align:left;padding:9px 12px;border-bottom:1px solid #2E2E2E;vertical-align:top}
+table.season thead th{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--brass);text-transform:uppercase;
+  font-weight:600;border-bottom:2px solid var(--gold);white-space:nowrap}
+table.season thead th em{display:block;font-style:normal;color:#8A857C;margin-top:3px;letter-spacing:.08em}
+table.season tbody th{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:17px;white-space:nowrap;
+  position:sticky;left:0;background:var(--ink);padding-left:0;border-right:1px solid #2E2E2E}
+table.season td{font-family:var(--mono);font-size:12px;line-height:1.5;white-space:nowrap}
+table.season td b{display:block;font-weight:600;font-size:13px}
+table.season td span{color:#9C978E}
+table.season td.fin b{color:var(--gold)}
+.scrollhint{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:#8A857C;text-transform:uppercase;margin-top:12px}
+
+/* teams */
+.podcols{display:grid;gap:clamp(26px,4vw,40px);margin-top:clamp(22px,3vw,34px)}
+.colhead{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:24px;padding-bottom:9px;border-bottom:3px solid var(--gold);margin-bottom:4px}
+details.pod{border-bottom:1px solid var(--line)}
+details.pod summary{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0;cursor:pointer;list-style:none;min-height:44px}
+details.pod summary::-webkit-details-marker{display:none}
+details.pod summary:hover .pn,details.pod[open] summary .pn{color:var(--gold)}
+.pn{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:21px;line-height:1;transition:color .15s}
+.pmeta{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;white-space:nowrap;text-align:right}
+.roster{margin:0 0 20px;padding:0;list-style:none;border-top:1px solid var(--line)}
+.roster li{padding:8px 0;border-bottom:1px solid #F0EDE6;font-size:16px}
+
+/* notes */
+#notes{background:var(--cream)}
+.notegrid{display:grid;gap:clamp(22px,3vw,38px);margin-top:clamp(20px,3vw,30px)}
+.note h3{font-size:19px;margin-bottom:8px;letter-spacing:0}
+.note p{margin:0;color:var(--muted);font-size:15.5px}
+.note a{color:var(--gold)}
+footer{background:var(--ink);color:#8A857C;padding:34px 0;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+footer b{color:var(--cream);font-weight:500}
+
+@media(min-width:640px){
+  .lane{grid-template-columns:96px 1fr;gap:0 clamp(14px,2vw,26px);align-items:start}
+  .games{padding-top:0}
+  .mates ul{columns:2}
+}
+@media(min-width:900px){
+  .findgrid{grid-template-columns:1.45fr .85fr;align-items:start}
+  .sidenote{margin-top:46px}
+  .lane{grid-template-columns:112px 1fr;align-items:center;padding:18px 0}
+  .podcols{grid-template-columns:1fr 1fr}
+  .notegrid{grid-template-columns:repeat(3,1fr)}
+  .mates ul{columns:3}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  .banner{background:#fff;color:#000;padding:0 0 18px}
+  .ghost,.jump,.weektabs,#find,.scrollhint{display:none!important}
+  h1{font-size:46px;color:#000}h1 .g{color:#000}
+  .lede p{color:#000}
+  #season{background:#fff;color:#000}
+  #season .subhead{color:#444}
+  table.season tbody th{background:#fff;color:#000}
+  table.season th,table.season td{border-color:#bbb}
+  table.season thead th{color:#000}
+  table.season td span{color:#444}
+  .gridwrap{overflow:visible}
+  table.season{min-width:0;font-size:10px}
+  details.pod{page-break-inside:avoid}
+  footer{background:#fff;color:#000}
+  section{border-color:#bbb;padding:18px 0}
+}
+</style>
+</head>
+<body>
+
+<header class="banner">
+  <div class="ghost" aria-hidden="true">8</div>
+  <div class="wrap">
+    <div class="mono eyebrow"><span style="white-space:nowrap">Virginia Valor FC</span> &nbsp;|&nbsp; <span style="white-space:nowrap">Winter 2026-27</span> &nbsp;|&nbsp; <span style="white-space:nowrap">Sundays</span></div>
+    <h1>Boys <span style="white-space:nowrap">U9-U10</span><br>Winter <span class="g">Indoor</span></h1>
+    <div class="lede">
+      <div class="rule" aria-hidden="true"></div>
+      <p>Eight Sundays at the Fieldhouse for U9 and U10, from January 3 to February 28. Ten teams, each carrying the name of a national side, with one game per team every Sunday. U9 kickoff times move around from week to week, so check your week before you leave the house. The final Sunday is finals day.</p>
+    </div>
+    <nav class="jump" aria-label="Sections">
+      <a href="#find">Find a player</a>
+      <a href="#week">Week by week</a>
+      <a href="#season">All eight weeks</a>
+      <a href="#teams">Teams and rosters</a>
+      <a href="#notes">Good to know</a>
+    </nav>
+  </div>
+</header>
+
+<section id="find">
+  <div class="wrap">
+    <div class="sechead"><h2>Find a player</h2></div>
+    <p class="subhead">Type a first or last name to get their team, their opponents, and every kickoff time.</p>
+    <div class="findgrid">
+      <div class="searchbox">
+        <label class="mono" for="q">Player name</label>
+        <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Start typing" aria-describedby="qhelp">
+        <ul class="hits" id="hits" aria-live="polite"></ul>
+        <p id="qhelp" class="mono" style="color:var(--muted);margin-top:12px" data-count></p>
+      </div>
+      <div class="sidenote">
+        <p><strong>Teams stay together all winter.</strong> A player keeps the same team and the same teammates for all eight Sundays. Only the opponent and the kickoff time change.</p>
+        <p><strong>U10 always plays at 2:00.</strong> Both U10 games kick off at the same time every week, on Fields 1 and 2. U9 games run on the hour, usually 1:00, 2:00 and 3:00, with two early Sundays that start at 11:00.</p>
+      </div>
+    </div>
+    <div class="card" id="card" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="week">
+  <div class="wrap">
+    <div class="sechead"><h2>Week by week</h2></div>
+    <p class="subhead">The full afternoon for one Sunday. Pick a week to see every game in both age groups.</p>
+    <div class="weektabs" id="weektabs" role="group" aria-label="Choose a week"></div>
+    <div class="wkdate" id="wkdate"></div>
+    <div class="agekey mono"><span><i class="tag">U9</i> game</span><span><i class="tag u10">U10</i> game</span></div>
+    <div id="lanes"></div>
+  </div>
+</section>
+
+<section id="season">
+  <div class="wrap">
+    <div class="sechead"><h2>All eight weeks</h2></div>
+    <p class="subhead">Every team's winter on one grid. Each cell shows the opponent and the kickoff time for that Sunday.</p>
+    <div class="gtitle">U9</div>
+    <div class="gridwrap"><table class="season" id="s9"></table></div>
+    <div class="gtitle">U10</div>
+    <div class="gridwrap"><table class="season" id="s10"></table></div>
+    <p class="scrollhint">Scroll the grid sideways to see later weeks</p>
+  </div>
+</section>
+
+<section id="teams">
+  <div class="wrap">
+    <div class="sechead"><h2>Teams and rosters</h2></div>
+    <p class="subhead">Tap a team to see its roster and add its games to a calendar.</p>
+    <div class="podcols">
+      <div><div class="colhead">U9</div><div id="t9"></div></div>
+      <div><div class="colhead">U10</div><div id="t10"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="notes">
+  <div class="wrap">
+    <div class="sechead"><h2>Good to know</h2></div>
+    <div class="notegrid">
+      <div class="note">
+        <h3>No games February 21</h3>
+        <p>The Fieldhouse is not available that weekend, so the schedule jumps from February 14 to February 28. All eight weeks still run as listed.</p>
+      </div>
+      <div class="note">
+        <h3>Finals on February 28</h3>
+        <p>Week 8 pairings come from the standings after Week 7. U9 plays at 1:00, 2:00 and 3:00, and U10 plays at 2:00. Matchups will be posted once Week 7 is complete.</p>
+      </div>
+      <div class="note">
+        <h3>Questions</h3>
+        <p>For roster or schedule questions, contact Israel Alabi at <a href="mailto:salabi@virginiavalorfc.org">salabi@virginiavalorfc.org</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span><b>Virginia Valor FC</b> &nbsp;|&nbsp; Boys U9-U10 Winter Indoor 2026-27</span>
+    <span>Ten teams &nbsp;|&nbsp; Eight Sundays &nbsp;|&nbsp; U9 and U10</span>
+  </div>
+</footer>
+
+<script>
+/* ---------- data, from the U9-U10 Sunday Winter Indoor sheet ---------- */
+const ROST={
+ U9:{
+  "USA":["Samyuv Niraula","William Vodi","Zaeem Zakaria","Jaiden Justiniano","Danny Graham","Robert Hayden","Jude Al Midani"],
+  "Spain":["Alexander Pierce","Colin Baskin","Yusuf Cushing","Matias Zacate","Asher Lee","Liam Heilemann","Kabir Gill"],
+  "Argentina":["Lucas Kim","Owen Choi","Mathew Sukhbaatar","Elijah Gendy","Zavian Bogati","Dimitri Sotiropoulos","Willam Cunha"],
+  "Portugal":["Kobe Vongsaly","Lukas Tovar","Noah Kim","Jose Madrid","Ethan Sarkees","Austin Soskey","Parth Khadka"],
+  "Brazil":["Mathew (MJ) Sobota","Can Gumus","Sebastian Atienza","Noah Welcher","Arian Jano","Mustafa Zia","Kesley Stait"],
+  "England":["Kamdyn Beltran","Vincent Soloman","Sterling Snelling","Ian Moon","Yousef Elhefny","Kamran Zurki","Mathew Nguyen"]
+ },
+ U10:{
+  "USA":["Josiah Kang","Danny Lee","Regan Morris","Aaron Jin","David Alfaro","Arjun Singh","Riyad Rostam","Gavin Le"],
+  "Spain":["Aidan Nak","Prem Sreekumar","Andre S. Mendez","Mark Jacobs","Lukas Li","Mikey Miller","Aiden Whamond","Donovan Perez"],
+  "Portugal":["Lukas Patricio","Eric Bonoquist","Sebastian Snelling","Hashim AlYassin","Theodore Field","Daniel Glodek","Wesley Sotela","Michael Blodgett"],
+  "Argentina":["Siddharth Sivaraj","Kingston Bimba","Aadvik Gunisetti","Leo Fabian","Devin Wakefield","Andrew Hoffman","Avyaan Gunna","Marlon Reyes (JR)"]
+ }
+};
+/* [kickoff hour (24h), home, away, field]; weeks 1-7. Week 8 is finals.
+   Field is left off where the sheet does not list one yet. */
+const SCH={
+ U9:[
+  [[11,"Spain","Brazil",1],[12,"USA","England",1],[13,"Portugal","Argentina",1]],
+  [[13,"Spain","England"],[14,"Brazil","Argentina"],[15,"USA","Portugal"]],
+  [[13,"Spain","Argentina"],[14,"England","Portugal"],[15,"Brazil","USA"]],
+  [[13,"Spain","Portugal"],[14,"Argentina","USA"],[15,"England","Brazil"]],
+  [[11,"Spain","USA",1],[12,"Portugal","Brazil",1],[13,"Argentina","England",1]],
+  [[13,"Spain","Brazil"],[14,"USA","Argentina"],[15,"Portugal","England"]],
+  [[13,"Spain","England"],[14,"Brazil","Portugal"],[15,"Argentina","USA"]]
+ ],
+ U10:[
+  [[14,"USA","Spain",1],[14,"Argentina","Portugal",2]],
+  [[14,"Spain","Portugal",1],[14,"Argentina","USA",2]],
+  [[14,"Portugal","USA",1],[14,"Spain","Argentina",2]],
+  [[14,"Spain","USA",1],[14,"Portugal","Argentina",2]],
+  [[14,"Spain","Portugal",1],[14,"Argentina","USA",2]],
+  [[14,"Argentina","Spain",1],[14,"USA","Portugal",2]],
+  [[14,"USA","Spain",1],[14,"Portugal","Argentina",2]]
+ ]
+};
+const FIN={U9:[13,14,15],U10:[14,14]};
+const FINF={U9:[0,0,0],U10:[1,2]};
+const AGES=['U9','U10'];
+const DATES=['2027-01-03','2027-01-10','2027-01-17','2027-01-24','2027-01-31','2027-02-07','2027-02-14','2027-02-28'];
+const VENUE='CYA Fieldhouse';
+
+/* ---------- helpers ---------- */
+const MON=['January','February'],MS=['Jan','Feb'];
+const dObj=i=>{const[y,m,d]=DATES[i].split('-').map(Number);return{y,m,d}};
+const dShort=i=>{const o=dObj(i);return MS[o.m-1]+' '+o.d};
+const dLong=i=>{const o=dObj(i);return 'Sunday, '+MON[o.m-1]+' '+o.d};
+const h12=h=>((h+11)%12+1)+':00';
+const ap=h=>h<12?'AM':'PM';
+const tFull=h=>h12(h)+' '+ap(h);
+const p2=n=>String(n).padStart(2,'0');
+const stampAt=(i,h)=>{const o=dObj(i);return ''+o.y+p2(o.m)+p2(o.d)+'T'+p2(h)+'0000'};
+const NOW=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+const fld=f=>f?'Field '+f:'';
+const FL={
+ USA:'<rect width="30" height="20" fill="#fff"/>'+[0,2,4,6,8,10,12].map(i=>'<rect y="'+(i*20/13).toFixed(2)+'" width="30" height="1.54" fill="#B22234"/>').join('')+
+   '<rect width="12" height="10.77" fill="#3C3B6E"/>'+[[2,2],[5,2],[8,2],[3.5,4.2],[6.5,4.2],[2,6.4],[5,6.4],[8,6.4],[3.5,8.6],[6.5,8.6],[10,4.2],[10,8.6]].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r=".55" fill="#fff"/>').join(''),
+ Spain:'<rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/>',
+ Argentina:'<rect width="30" height="20" fill="#74ACDF"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><circle cx="15" cy="10" r="2.2" fill="#F6B40E"/>',
+ Portugal:'<rect width="30" height="20" fill="#DA291C"/><rect width="12" height="20" fill="#046A38"/><circle cx="12" cy="10" r="3.6" fill="none" stroke="#FFE000" stroke-width="1.1"/><path d="M10.4 8.2h3.2v2.6a1.6 1.6 0 0 1-3.2 0z" fill="#fff" stroke="#DA291C" stroke-width=".5"/>',
+ Brazil:'<rect width="30" height="20" fill="#009C3B"/><path d="M15 2.6 27.2 10 15 17.4 2.8 10z" fill="#FFDF00"/><circle cx="15" cy="10" r="4.6" fill="#002776"/><path d="M10.6 9.2a10 10 0 0 1 8.9 2.2" fill="none" stroke="#fff" stroke-width=".8"/>',
+ England:'<rect width="30" height="20" fill="#fff"/><rect x="13" width="4" height="20" fill="#CE1124"/><rect y="8" width="30" height="4" fill="#CE1124"/>'
+};
+const flag=t=>'<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">'+(FL[t]||'')+'<rect x=".25" y=".25" width="29.5" height="19.5" fill="none" stroke="rgba(0,0,0,.22)" stroke-width=".5"/></svg>';
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* a team's week: {h, opp, home} or {fin:true} */
+function teamWeek(age,team,w){
+  if(w===7)return{fin:true};
+  const g=SCH[age][w].find(g=>g[1]===team||g[2]===team);
+  return{h:g[0],opp:g[1]===team?g[2]:g[1],home:g[1]===team,f:g[3]||0};
+}
+const teams=[];
+AGES.forEach(a=>Object.keys(ROST[a]).forEach(t=>teams.push({age:a,team:t,id:a+'-'+t})));
+const players=[];
+teams.forEach(T=>ROST[T.age][T.team].forEach((n,i)=>players.push({n,age:T.age,team:T.team,i})));
+document.querySelector('[data-count]').innerHTML=players.length+' players &nbsp;|&nbsp; '+
+  AGES.map(a=>Object.values(ROST[a]).flat().length+' '+a).join(' &nbsp;|&nbsp; ');
+
+/* ---------- calendar ---------- */
+function evFor(age,team,w){
+  const x=teamWeek(age,team,w);
+  if(x.fin){
+    const f=FIN[age],s=Math.min(...f),e=Math.max(...f)+1;
+    return{title:'Week 8 finals, '+age+' '+team,s,e,
+      desc:(s===e-1?'Kickoff '+tFull(s):'Kickoff time between '+tFull(s)+' and '+tFull(e-1))+
+        ', opponent set by the standings after Week 7. Virginia Valor FC Sunday winter indoor.'};
+  }
+  return{title:'Week '+(w+1)+', '+age+' '+team+' vs '+x.opp,s:x.h,e:x.h+1,
+    desc:(x.f?fld(x.f)+'. ':'')+(x.home?'Home':'Away')+'. Virginia Valor FC Sunday winter indoor.'};
+}
+function icsFor(age,team){
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Virginia Valor FC//Sunday Winter Indoor//EN',
+    'CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:'+age+' '+team+' Sunday indoor'];
+  for(let w=0;w<8;w++){
+    const e=evFor(age,team,w);
+    L.push('BEGIN:VEVENT','UID:vvfc-sun-'+age+'-'+team.toLowerCase()+'-w'+(w+1)+'@virginiavalorfc.org','DTSTAMP:'+NOW,
+      'DTSTART:'+stampAt(w,e.s),'DTEND:'+stampAt(w,e.e),'SUMMARY:'+e.title,'LOCATION:'+VENUE,
+      'DESCRIPTION:'+e.desc.replace(/,/g,'\\,'),'END:VEVENT');
+  }
+  L.push('END:VCALENDAR');
+  return L.join('\r\n');
+}
+function dlIcs(id){
+  const[age,team]=id.split('-');
+  try{
+    const b=new Blob([icsFor(age,team)],{type:'text/calendar;charset=utf-8'});
+    const u=URL.createObjectURL(b),a=document.createElement('a');
+    a.href=u;a.download=(age+'-'+team).toLowerCase()+'-sunday-indoor.ics';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(u),3000);
+  }catch(e){}
+}
+function gLink(age,team,w){
+  const e=evFor(age,team,w);
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(e.title)+
+    '&dates='+stampAt(w,e.s)+'/'+stampAt(w,e.e)+'&location='+encodeURIComponent(VENUE)+'&details='+encodeURIComponent(e.desc);
+}
+function calBlock(age,team){
+  let g='';
+  for(let w=0;w<8;w++)g+='<a href="'+gLink(age,team,w)+'" target="_blank" rel="noopener">W'+(w+1)+' '+dShort(w)+'</a>';
+  return '<div class="cal"><span class="mono">Add these games to your calendar</span>'+
+    '<button type="button" class="calbtn" data-ics="'+age+'-'+team+'">Apple, Outlook or other (.ics)</button>'+
+    '<div class="glinks"><span class="mono">Google Calendar, one game at a time</span>'+g+'</div></div>';
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ics]');if(b)dlIcs(b.getAttribute('data-ics'));});
+
+/* ---------- jump nav (works when embedded too) ---------- */
+const smooth=!window.matchMedia||!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const navLinks=[...document.querySelectorAll('.jump a[href^="#"]')];
+function goTo(id){
+  const t=document.getElementById(id);if(!t)return;
+  try{t.scrollIntoView({behavior:smooth?'smooth':'auto',block:'start'});}catch(_){try{t.scrollIntoView();}catch(e2){}}
+  try{if(window.parent&&window.parent!==window){
+    const y=Math.round(t.getBoundingClientRect().top+(window.scrollY||window.pageYOffset||0));
+    window.parent.postMessage({type:'valor:scrollTo',id,y},'*');}}catch(_){}
+  navLinks.forEach(a=>a.getAttribute('href')==='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+}
+navLinks.forEach(a=>a.addEventListener('click',e=>{e.preventDefault();goTo(a.getAttribute('href').slice(1));}));
+
+/* ---------- 01 lookup ---------- */
+const q=document.getElementById('q'),hits=document.getElementById('hits'),card=document.getElementById('card');
+function render(list){
+  hits.innerHTML='';
+  list.forEach(p=>{
+    const li=document.createElement('li'),b=document.createElement('button');
+    b.type='button';b.innerHTML='<span class="nm"></span><span class="pd"></span>';
+    b.querySelector('.nm').textContent=p.n;
+    b.querySelector('.pd').textContent=p.age+' / '+p.team;
+    b.onclick=()=>show(p);
+    li.appendChild(b);hits.appendChild(li);
+  });
+}
+function finText(age){
+  const f=[...new Set(FIN[age])];
+  return f.length===1?tFull(f[0]):f.map(h12).join(', ').replace(/, ([^,]*)$/,' or $1')+' PM';
+}
+function show(p){
+  const r=ROST[p.age][p.team];
+  let w='';
+  for(let i=0;i<8;i++){
+    const x=teamWeek(p.age,p.team,i);
+    w+=x.fin
+      ?'<li class="fin"><span class="w">Week 8<em>'+dShort(i)+'</em></span><span class="t">'+finText(p.age)+'</span><span class="o">Finals, opponent set by standings</span></li>'
+      :'<li><span class="w">Week '+(i+1)+'<em>'+dShort(i)+'</em></span><span class="t">'+tFull(x.h)+'</span><span class="o">vs '+flag(x.opp)+x.opp+'<small>'+(x.f?fld(x.f)+' &middot; ':'')+(x.home?'Home':'Away')+'</small></span></li>';
+  }
+  let m='';
+  r.forEach((n,i)=>m+='<li class="'+(i===p.i?'me':'')+'">'+esc(n)+'</li>');
+  card.innerHTML=
+    '<div class="cardtop"><div><div class="who">'+esc(p.n)+'</div><div class="mono meta">'+p.age+'</div></div>'+
+    '<div><div class="pod">'+flag(p.team)+p.age+' '+p.team+'</div><div class="mono meta">'+r.length+' players</div></div></div>'+
+    '<div class="cardbody"><ul class="wklist">'+w+'</ul>'+calBlock(p.age,p.team)+
+    '<div class="mates"><span class="mono">Team roster</span><ul>'+m+'</ul></div></div>';
+  card.classList.add('on');
+  card.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+q.addEventListener('input',()=>{
+  const v=q.value.trim().toLowerCase();
+  if(v.length<2){hits.innerHTML='';return;}
+  const starts=[],inside=[];
+  players.forEach(p=>{
+    const n=p.n.toLowerCase();
+    if(n.startsWith(v)||n.split(/[\s()]+/).some(x=>x.startsWith(v)))starts.push(p);
+    else if(n.includes(v))inside.push(p);
+  });
+  render(starts.concat(inside).slice(0,10));
+});
+
+/* ---------- 02 week lanes ---------- */
+const tabs=document.getElementById('weektabs'),lanes=document.getElementById('lanes');
+function gamesAt(age,w,h){
+  if(w===7)return FIN[age].map((x,i)=>x===h?{fin:1,f:FINF[age][i]}:null).filter(Boolean);
+  return SCH[age][w].filter(g=>g[0]===h);
+}
+function gameHtml(age,g){
+  const c=age.toLowerCase(),f=g.fin?g.f:g[3];
+  const t='<span class="lbl"><i class="tag'+(age==='U10'?' u10':'')+'">'+age+'</i>'+(f?'<b class="fld">'+fld(f)+'</b>':'')+'</span>';
+  return !g.fin
+    ?'<div class="game '+c+'"><div class="ct">'+t+'<small>'+ROST[age][g[1]].length+' v '+ROST[age][g[2]].length+'</small></div>'+
+      '<div class="vs"><span class="tm">'+flag(g[1])+g[1]+'</span> <i>vs</i> <span class="tm">'+flag(g[2])+g[2]+'</span></div></div>'
+    :'<div class="game '+c+' tbd"><div class="ct">'+t+'<small>Finals</small></div><div class="vs tbd">Set by standings</div></div>';
+}
+function gamesHtml(w,h){
+  return '<div class="games">'+AGES.flatMap(a=>gamesAt(a,w,h).map(g=>gameHtml(a,g))).join('')+'</div>';
+}
+function week(w){
+  [...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===w));
+  document.getElementById('wkdate').innerHTML=dLong(w)+(w===7?'<small>Finals day. Pairings follow the Week 7 standings.</small>':'');
+  const hrs=[...new Set(AGES.flatMap(a=>w===7?FIN[a]:SCH[a][w].map(g=>g[0])))].sort((a,b)=>a-b);
+  lanes.innerHTML=hrs.map(h=>'<div class="lane"><div class="clock"><b>'+h12(h)+'</b><span>'+ap(h)+', to '+tFull(h+1)+'</span></div>'+
+    gamesHtml(w,h)+'</div>').join('');
+}
+for(let i=0;i<8;i++){
+  const b=document.createElement('button');
+  b.type='button';b.innerHTML=(i===7?'Finals':'Week '+(i+1))+'<em>'+dShort(i)+'</em>';b.onclick=()=>week(i);
+  tabs.appendChild(b);
+}
+week(0);
+
+/* ---------- 03 season grid ---------- */
+function grid(age,el){
+  let h='<thead><tr><th scope="col">Team</th>';
+  for(let i=0;i<8;i++)h+='<th scope="col">'+(i===7?'Finals':'Week '+(i+1))+'<em>'+dShort(i)+'</em></th>';
+  h+='</tr></thead><tbody>';
+  Object.keys(ROST[age]).forEach(t=>{
+    h+='<tr><th scope="row">'+flag(t)+t+'</th>';
+    for(let i=0;i<8;i++){
+      const x=teamWeek(age,t,i);
+      const fs=[...new Set(FIN[age])];
+      h+=x.fin?'<td class="fin"><b>Finals</b><span>'+(fs.length===1?tFull(fs[0]):fs.map(f=>(f+11)%12+1).join(', ').replace(/, ([^,]*)$/,' or $1')+' PM')+'</span></td>'
+              :'<td><b>vs '+flag(x.opp)+x.opp+'</b><span>'+tFull(x.h)+(x.f?' &middot; '+fld(x.f):'')+'</span></td>';
+    }
+    h+='</tr>';
+  });
+  el.innerHTML=h+'</tbody>';
+}
+grid('U9',document.getElementById('s9'));
+grid('U10',document.getElementById('s10'));
+
+/* ---------- 04 teams ---------- */
+function teamList(age,el){
+  el.innerHTML=Object.keys(ROST[age]).map(t=>{
+    const r=ROST[age][t];
+    return '<details class="pod"><summary><span class="pn">'+flag(t)+t+'</span><span class="pmeta">'+r.length+' players</span></summary>'+
+      '<ul class="roster">'+r.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>'+calBlock(age,t)+'</details>';
+  }).join('');
+}
+teamList('U9',document.getElementById('t9'));
+teamList('U10',document.getElementById('t10'));
+</script>
+</body>
+</html>
