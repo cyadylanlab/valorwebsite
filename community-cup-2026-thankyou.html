@@ -23,7 +23,8 @@
     }
     *{box-sizing:border-box}
     html{-webkit-text-size-adjust:100%}
-    body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+    html,body{max-width:100%;overflow-x:hidden}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
     h1,h2,h3,p,figure,ul,ol{margin:0}
     ul,ol{padding:0;list-style:none}
     img{display:block;max-width:100%;height:auto}
@@ -54,7 +55,7 @@
     .hero-photo figcaption{position:absolute;left:0;bottom:0;background:var(--ink);color:#fff;font-size:13.5px;font-weight:650;padding:12px 18px;max-width:80%}
 
     /* ---------- toy count ---------- */
-    .toys{position:relative;overflow:hidden;padding:72px 0 84px;border-bottom:1px solid var(--line)}
+    .toys{position:relative;overflow:hidden;contain:paint;padding:72px 0 84px;border-bottom:1px solid var(--line)}
     .toys-num{display:block;font-weight:900;font-stretch:125%;letter-spacing:-.07em;line-height:.78;color:var(--pink);font-size:clamp(170px,36vw,520px);margin-left:calc(var(--gutter) - .07em);white-space:nowrap;font-variant-numeric:tabular-nums}
     .toys-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px;margin-top:34px;align-items:start}
     .toys h2{font-size:clamp(34px,4.6vw,62px)}
@@ -67,7 +68,7 @@
     .charity strong{display:block;color:var(--ink);font-size:16px}
 
     /* ---------- marquee of every team ---------- */
-    .roll{border-bottom:1px solid var(--line);padding:22px 0 24px;overflow:hidden}
+    .roll{position:relative;border-bottom:1px solid var(--line);padding:22px 0 24px;overflow:hidden;contain:paint}
     .roll-label{width:var(--shell);margin:0 auto 12px;font-size:12.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
     .roll-track{display:flex;width:max-content;animation:roll 140s linear infinite}
     .roll:hover .roll-track{animation-play-state:paused}
@@ -214,6 +215,13 @@
       .players-quote{grid-column:4 / span 3;padding-left:16px}
       .hq-photo{aspect-ratio:4/3}
       .close-grid{grid-template-columns:1fr;gap:26px}
+      /* Phones: iOS stretches an embedded frame to its widest element, so nothing here may be wider than the screen */
+      .toys-num{font-size:34vw;margin-left:var(--gutter);letter-spacing:-.05em}
+      .roll-track{animation:none;display:block;width:var(--shell);margin:0 auto}
+      .roll ul[aria-hidden]{display:none}
+      .roll ul{flex-wrap:wrap;row-gap:6px}
+      .roll li{font-size:15px;white-space:normal}
+      .roll li::after{width:8px;height:8px;margin:0 12px}
     }
     @media (max-width:560px){
       body{font-size:16.5px}
