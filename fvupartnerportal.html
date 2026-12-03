@@ -141,6 +141,11 @@ textarea.input{height:auto;min-height:92px;padding:10px 12px;resize:vertical}
 .ask{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap;white-space:nowrap;font-size:13px;font-weight:600;color:var(--claret)}
 </style>
 
+  <div class="viewas" id="viewAsBar" hidden>
+    <label for="viewAs">View as</label>
+    <select class="select" id="viewAs"></select>
+    <p id="viewAsNote"></p>
+  </div>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Portal sections" hidden></nav>
   <div id="strip" hidden>
     <div class="crests" id="crests" role="group" aria-label="Filter by partner club"></div>
@@ -211,6 +216,12 @@ textarea.input{height:auto;min-height:92px;padding:10px 12px;resize:vertical}
   <section id="vLoading" class="sec"><p class="lede" style="margin:0">Loading the portal.</p></section>
 
 <style>
+.viewas{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px;padding:10px 14px;background:#fff;border:1px dashed #b9c0cb;border-radius:12px;font-size:14px}
+.viewas label{font-weight:600;color:#344054}
+.viewas .select{width:auto;min-width:15em;height:38px;padding:0 36px 0 10px;font-size:14px}
+.viewas p{margin:0;color:#667085;flex:1;min-width:14em}
+.viewas.on{border-style:solid;border-color:var(--claret);background:#fdf5f7}
+.viewas.on p{color:var(--claret);font-weight:500}
 .famcall{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-top:26px;padding-top:22px;border-top:1px solid #eef0f3}
 .famcall h3{margin:0 0 4px;font:600 17px/1.3 var(--sans);color:#1c1a1d}
 #rRest{display:grid;gap:16px}#rRest[hidden]{display:none}.famcall p{margin:0;color:#667085;font-size:15px;max-width:52ch}
@@ -396,8 +407,8 @@ td.tm{white-space:nowrap;font-weight:600;width:5.6em}
 body{background:#f2f4f7}
 .wrap{max-width:1180px;padding:20px max(3vw,12px) 48px}
 .sheet{background:transparent;box-shadow:none}
-.band{border-radius:14px;padding:22px 28px 22px 116px;min-height:104px;box-shadow:0 8px 24px rgba(94,13,36,.18)}
-.band .crest-mark{width:64px;top:20px;left:30px;filter:none}
+.band{border-radius:14px;padding:22px 28px 22px 128px;min-height:112px;box-shadow:0 8px 24px rgba(94,13,36,.18)}
+.band .crest-mark{width:78px;top:50%;left:28px;transform:translateY(-50%);filter:none;background:#fff;padding:7px;border-radius:14px;box-sizing:border-box;box-shadow:0 2px 6px rgba(40,6,18,.28)}
 .band .kicker{font-size:14px;margin-bottom:4px}
 .band h1{font-size:clamp(28px,3.4vw,38px);letter-spacing:0}
 .who-am-i b{font-size:15px}
@@ -456,8 +467,8 @@ td.yr small{color:#667085}
 .agree h2{font-family:var(--sans);font-weight:600;font-size:17px;color:#fff}
 .agree li{font-size:15px;border-bottom-color:rgba(255,255,255,.16)}
 @media(max-width:640px){
-  .band{padding:16px 16px 16px 82px;min-height:86px;border-radius:12px}
-  .band .crest-mark{width:50px;left:18px;top:18px}
+  .band{padding:16px 16px 16px 88px;min-height:90px;border-radius:12px}
+  .band .crest-mark{width:58px;left:16px;top:16px;transform:none;padding:5px;border-radius:11px}
   .sec{padding:20px 16px 22px;border-radius:12px}
   .tabs{gap:18px}
   .agree{padding:20px 16px}
@@ -496,8 +507,12 @@ const fmt = d => d ? d.toLocaleDateString('en-US', { weekday:'short', month:'sho
 const AGE_GROUPS = ['U13','U14','U15','U16','U17','U19'];
 const ageNum = a => parseInt(String(a || '').replace(/\D/g, ''), 10) || 0;
 const gw = x => x === 'G' ? 'girls' : 'boys';
-const isUnion = () => D && ['Union Boys','Union Girls','Admin'].includes(D.user.role);
-const isClub = () => D && ['Club Director','Admin'].includes(D.user.role);
+// Portal admins can view the portal as any other role. viewAs is '' (admin view), 'Union Boys', 'Union Girls' or 'club:<id>'.
+let viewAs = '';
+const isAdmin = () => D && D.user.role === 'Admin';
+const role = () => !isAdmin() || !viewAs ? D.user.role : viewAs.indexOf('club:') === 0 ? 'Club Director' : viewAs;
+const isUnion = () => D && ['Union Boys','Union Girls','Admin'].includes(role());
+const isClub = () => D && ['Club Director','Admin'].includes(role());
 const clubById = id => (D.clubs.find(c => c.id === id) || { id, short:id, full:id });
 const logo = id => LOGOS[String(id || '').toLowerCase()] || '';
 const teamLabel = (clubId, name) => { const c = clubById(clubId).short || ''; return !name ? '' : name.toLowerCase().startsWith(c.toLowerCase()) ? name : (c + ' ' + name).trim(); };
@@ -529,7 +544,7 @@ const familyUrl = () => CONFIG.FAMILY_URL || (location.origin + location.pathnam
 const LOGIN_CLUBS = [['bryc','BRYC'],['herndon','Herndon'],['lmvsc','LMVSC'],['valor','Valor'],['viva','VIVA'],['vys','VYS']];
 $('loginClubs').innerHTML = $('reqClubs').innerHTML = LOGIN_CLUBS.map(([id, n]) => `<figure><img src="${LOGOS[id]}" alt=""><figcaption>${n}</figcaption></figure>`).join('');
 function showLogin(msg) {
-  $('tabs').hidden = true; $('strip').hidden = true; $('whoami').hidden = true; showOnly('vLogin');
+  $('tabs').hidden = true; $('strip').hidden = true; $('whoami').hidden = true; $('viewAsBar').hidden = true; showOnly('vLogin');
   if (msg) slip(esc(msg), true); else hideSlip();
 }
 $('loginForm').onsubmit = async e => {
@@ -544,25 +559,45 @@ $('loginForm').onsubmit = async e => {
 async function reload() {
   D = await api('load');
   if (!view) {
-    if (D.user.role === 'Union Boys') g = 'B'; else if (D.user.role === 'Union Girls') g = 'G';
-    view = isUnion() ? 'players' : 'mine';
-    if (D.user.role === 'Admin') adminClub = D.user.club || (D.clubs[0] ? D.clubs[0].id : '');
+    if (isAdmin() && !adminClub) adminClub = D.user.club || (D.clubs[0] ? D.clubs[0].id : '');
+    roleDefaults();
   }
   setupForms(); render();
 }
+
+function roleDefaults() {
+  const r = role();
+  g = r === 'Union Boys' ? 'B' : r === 'Union Girls' ? 'G' : '';
+  view = isUnion() ? 'players' : 'mine';
+  clubFilter = ''; askReach = askRemove = askPause = null; openRows.clear();
+}
+function roleTitle(r, clubId) {
+  return r === 'Club Director' ? clubById(clubId).full + ' director' : r === 'Admin' ? 'Portal admin' : r === 'Union Girls' ? 'Union girls director' : 'Union boys director';
+}
+function renderViewAs() {
+  $('viewAsBar').hidden = !isAdmin();
+  if (!isAdmin()) return;
+  $('viewAs').innerHTML = `<option value="">Portal admin (everything)</option><option value="Union Boys">Union boys director</option><option value="Union Girls">Union girls director</option>` +
+    D.clubs.map(c => `<option value="club:${esc(c.id)}">${esc(c.full)} director</option>`).join('');
+  $('viewAs').value = viewAs;
+  $('viewAsBar').classList.toggle('on', !!viewAs);
+  $('viewAsNote').textContent = viewAs ? 'This is exactly what they see. Anything you do here is real and recorded under your name.' : 'Pick a role to see the portal exactly as that person does.';
+}
+$('viewAs').onchange = e => { viewAs = e.target.value; roleDefaults(); hideSlip(); render(); };
 
 /* ---------- layout ---------- */
 function tabsFor() {
   const t = [];
   if (isUnion()) t.push(['players','Players','On the portal'], ['games','League games','Partner team schedules']);
-  if (isClub()) t.push(['mine', D.user.role === 'Admin' ? 'Club players' : 'Your players','Where each one stands'], ['add','Add a player','One short form']);
+  if (isClub()) t.push(['mine', role() === 'Admin' ? 'Club players' : 'Your players','Where each one stands'], ['add','Add a player','One short form']);
   return t;
 }
 function render() {
   const u = D.user;
   $('whoami').hidden = false;
-  $('whoami').innerHTML = `<b>${esc(u.name)}</b><span>${esc(u.role === 'Club Director' ? clubById(u.club).full + ' director' : u.role === 'Admin' ? 'Portal admin' : u.role === 'Union Girls' ? 'Union girls director' : 'Union boys director')}</span><br><button type="button" class="linkbtn" id="signOut">Sign out</button>`;
-  $('signOut').onclick = () => { clearSession(); view = ''; showLogin(); };
+  $('whoami').innerHTML = `<b>${esc(u.name)}</b><span>${esc(viewAs ? 'Viewing as ' + roleTitle(role(), myClubId()) : roleTitle(u.role, u.club))}</span><br><button type="button" class="linkbtn" id="signOut">Sign out</button>`;
+  $('signOut').onclick = () => { clearSession(); view = ''; viewAs = ''; showLogin(); };
+  renderViewAs();
   const tabs = tabsFor();
   $('tabs').hidden = false;
   $('tabs').innerHTML = tabs.map(([k,l,s]) => `<button type="button" class="tab" role="tab" data-v="${k}" aria-selected="${view===k}">${l}<small>${s}</small></button>`).join('');
@@ -714,7 +749,7 @@ function timeVal(t) { const m = String(t).match(/(\d+):(\d+)\s*(AM|PM)?/i); if (
 ['wSel','wAge','wOnly'].forEach(id => $(id).onchange = renderGames);
 
 /* ---------- Club: players and add ---------- */
-const myClubId = () => D.user.role === 'Admin' ? adminClub : D.user.club;
+const myClubId = () => isAdmin() ? (viewAs.indexOf('club:') === 0 ? viewAs.slice(5) : adminClub) : D.user.club;
 function mineStatus(p) {
   if (p.status === 'hold') return p.paused
     ? `<span class="st hold">Paused${p.holdNote ? ': ' + esc(p.holdNote) : ''}. Union told not to contact the family.</span>`
@@ -729,8 +764,8 @@ function mineStatus(p) {
 }
 function renderMine() {
   const cid = myClubId(), c = clubById(cid);
-  $('adminClubBar').hidden = D.user.role !== 'Admin';
-  $('mineTitle').textContent = (D.user.role === 'Admin' ? c.short + ' players' : 'Your players');
+  $('adminClubBar').hidden = role() !== 'Admin';
+  $('mineTitle').textContent = (role() === 'Admin' ? c.short + ' players' : 'Your players');
   const rows = D.players.filter(p => p.club === cid).sort((a, b) => ageNum(a.age) - ageNum(b.age) || a.name.localeCompare(b.name));
   $('mRows').innerHTML = rows.length ? rows.map(p => `<tr class="pl${askRemove === p.id || askPause === p.id ? ' asking' : ''}">
     <td class="yr">${esc(p.age || '')}<small>${gw(p.g)}</small></td>
@@ -807,7 +842,7 @@ $('famCopy').onclick = async () => {
 /* ---------- families: request form ---------- */
 let PUB = null;
 async function showRequest() {
-  $('tabs').hidden = true; $('strip').hidden = true; $('whoami').hidden = true; hideSlip(); showOnly('vRequest');
+  $('tabs').hidden = true; $('strip').hidden = true; $('whoami').hidden = true; $('viewAsBar').hidden = true; hideSlip(); showOnly('vRequest');
   $('reqBody').hidden = false; $('reqDone').hidden = true;
   if (PUB) return;
   $('rClub').innerHTML = '<option value="">Loading clubs</option>';
