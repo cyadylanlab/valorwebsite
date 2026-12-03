@@ -219,7 +219,7 @@ tr.det td{background:var(--sky-lt);padding:6px 16px 16px;border-bottom:2px solid
         <div class="fld grow"><label for="fQ">Search name or team</label><input class="input" id="fQ" type="search" autocomplete="off"></div>
       </div>
       <table>
-        <thead><tr><th>Born</th><th>Player</th><th>Club note</th><th>Tags</th><th>Contact</th><th><span class="sr">Details</span></th></tr></thead>
+        <thead><tr><th>Age</th><th>Player</th><th>Club note</th><th>Tags</th><th>Contact</th><th><span class="sr">Details</span></th></tr></thead>
         <tbody id="pRows"></tbody>
       </table>
     </div>
@@ -234,8 +234,8 @@ tr.det td{background:var(--sky-lt);padding:6px 16px 16px;border-bottom:2px solid
         <div class="fld"><label for="sName">Player name <span class="opt">if you know it</span></label><input class="input" id="sName" autocomplete="off" maxlength="80"></div>
         <div class="row3">
           <div class="fld"><label for="sNum">Jersey number</label><input class="input" id="sNum" inputmode="numeric" maxlength="4" autocomplete="off"></div>
-          <div class="fld"><label for="sPos">Position</label><input class="input" id="sPos" maxlength="40" placeholder="Left wing" autocomplete="off"></div>
-          <div class="fld"><label for="sYob">Birth year</label><select class="select" id="sYob"></select></div>
+          <div class="fld"><label for="sPos">Position</label><select class="select" id="sPos"><option value="">Not sure</option><option>Goalkeeper</option><option>Center back</option><option>Fullback</option><option>Defensive mid</option><option>Center mid</option><option>Attacking mid</option><option>Winger</option><option>Forward</option><option>Striker</option></select></div>
+          <div class="fld"><label for="sYob">Age group</label><select class="select" id="sYob"></select></div>
         </div>
         <div class="fld"><label for="sTeam">Team or game <span class="opt">if you know it</span></label><input class="input" id="sTeam" maxlength="80" placeholder="BU14 RL, or Saturday vs Bull Run" autocomplete="off"></div>
         <div class="fld"><label for="sNote">Where you saw them, or what the parent said</label><input class="input" id="sNote" maxlength="300" required autocomplete="off"></div>
@@ -281,7 +281,7 @@ td.tm{white-space:nowrap;font-weight:600;width:5.6em}
       <h2 id="mineTitle">Your players</h2>
       <p class="lede">Requests from Union directors come to you by email, with the buttons in the email. This list shows where each of your players stands.</p>
       <table>
-        <thead><tr><th>Born</th><th>Player</th><th>Tags</th><th>Where it stands</th><th><span class="sr">Remove</span></th></tr></thead>
+        <thead><tr><th>Age</th><th>Player</th><th>Tags</th><th>Where it stands</th><th><span class="sr">Remove</span></th></tr></thead>
         <tbody id="mRows"></tbody>
       </table>
     </div>
@@ -296,7 +296,7 @@ td.tm{white-space:nowrap;font-weight:600;width:5.6em}
         <div class="fld"><label for="aName">Player name</label><input class="input" id="aName" maxlength="80" autocomplete="off" required></div>
         <div class="fld"><label for="aTeam">Team</label><select class="select" id="aTeam" required></select></div>
         <div class="row2">
-          <div class="fld"><label for="aPos">Position <span class="opt">optional</span></label><input class="input" id="aPos" maxlength="40" placeholder="Center back" autocomplete="off"></div>
+          <div class="fld"><label for="aPos">Position <span class="opt">optional</span></label><select class="select" id="aPos"><option value="">Choose</option><option>Goalkeeper</option><option>Center back</option><option>Fullback</option><option>Defensive mid</option><option>Center mid</option><option>Attacking mid</option><option>Winger</option><option>Forward</option><option>Striker</option></select></div>
           <fieldset class="fld" style="border:0;margin:0;padding:0"><legend>Ready for</legend>
             <div class="choice"><label><input type="radio" name="aReady" value="roster"> Roster look</label><label><input type="radio" name="aReady" value="training" checked> Training</label></div></fieldset>
         </div>
@@ -424,8 +424,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const today = () => { const d = new Date(); d.setHours(12,0,0,0); return d; };
 const fromIso = s => { if (!s) return null; const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d, 12); };
 const fmt = d => d ? d.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' }) : '';
-const seasonEnd = () => { const t = today(); return t.getMonth() >= 7 ? t.getFullYear() + 1 : t.getFullYear(); };
-const ageOf = y => { if (!y) return ''; const u = seasonEnd() - y; return u >= 18 ? 'U19' : 'U' + u; };
+const AGE_GROUPS = ['U13','U14','U15','U16','U17','U19'];
+const ageNum = a => parseInt(String(a || '').replace(/\D/g, ''), 10) || 0;
 const gw = x => x === 'G' ? 'girls' : 'boys';
 const isUnion = () => D && ['Union Boys','Union Girls','Admin'].includes(D.user.role);
 const isClub = () => D && ['Club Director','Admin'].includes(D.user.role);
@@ -545,14 +545,14 @@ function tagsFor(p) {
 function renderPlayers() {
   const q = $('fQ').value.trim().toLowerCase(), age = $('fAge').value, lst = $('fList').value;
   const rows = D.players.filter(p =>
-    (!g || p.g === g) && (!clubFilter || p.club === clubFilter) && (!age || ageOf(p.yob) === age) &&
+    (!g || p.g === g) && (!clubFilter || p.club === clubFilter) && (!age || p.age === age) &&
     (!lst || (lst === 'none' ? !listed(p) : lst === 'both' ? (p.rsl && p.dp) : lst === 'new' ? p.isNew : !!p[lst])) &&
     (!q || (p.name + ' ' + p.team).toLowerCase().includes(q))
-  ).sort((a, b) => b.yob - a.yob || a.name.split(' ').pop().localeCompare(b.name.split(' ').pop()));
+  ).sort((a, b) => ageNum(a.age) - ageNum(b.age) || a.name.split(' ').pop().localeCompare(b.name.split(' ').pop()));
   $('pRows').innerHTML = rows.length ? rows.map(p => {
     const c = clubById(p.club), op = openRows.has(p.id);
     return `<tr class="pl${op ? ' open' : ''}${askReach === p.id ? ' asking' : ''}">
-      <td class="yr">${p.yob || ''}<small>${ageOf(p.yob)} ${gw(p.g)}</small></td>
+      <td class="yr">${esc(p.age || '')}<small>${gw(p.g)}</small></td>
       <td class="wh"><div class="who">${logo(p.club) ? `<img src="${logo(p.club)}" alt="">` : ''}<div><span class="nm">${esc(p.name)}</span><span class="sub">${esc(p.team ? teamLabel(p.club, p.team) : c.short + ' · Team not set')}</span></div></div></td>
       <td class="note" title="${esc(p.note)}">${esc(p.note)}</td>
       <td class="tg"><span class="badges">${tagsFor(p)}</span></td>
@@ -599,7 +599,7 @@ $('fQ').oninput = renderPlayers;
 
 $('sugForm').onsubmit = async e => {
   e.preventDefault();
-  const v = { club: $('sClub').value, gender: $('sG').value, name: $('sName').value.trim(), number: $('sNum').value.trim(), position: $('sPos').value.trim(), birthYear: $('sYob').value, team: $('sTeam').value.trim(), note: $('sNote').value.trim() };
+  const v = { club: $('sClub').value, gender: $('sG').value, name: $('sName').value.trim(), number: $('sNum').value.trim(), position: $('sPos').value.trim(), ageGroup: $('sYob').value, team: $('sTeam').value.trim(), note: $('sNote').value.trim() };
   const err = !v.club ? 'Choose the club.' : (!v.name && !v.number) ? 'Add a name, or a jersey number with the team or game.' : (!v.name && !v.team) ? 'With only a number, add the team or the game you watched.' : !v.note ? 'Add where you saw the player, or what the parent said.' : '';
   $('sErr').hidden = !err; $('sErr').textContent = err; if (err) return;
   await busy($('sBtn'), async () => {
@@ -618,7 +618,7 @@ function renderGames() {
   const list = D.games.map(gm => ({ ...gm, t: teams[gm.teamId], d: fromIso(gm.date) }))
     .filter(gm => gm.t && gm.d >= new Date(from.getFullYear(), from.getMonth(), from.getDate()) && gm.d <= new Date(to.getFullYear(), to.getMonth(), to.getDate(), 23))
     .map(gm => ({ ...gm, pp: D.players.filter(p => p.teamId === gm.teamId) }))
-    .filter(gm => (!g || gm.t.g === g) && (!clubFilter || gm.t.club === clubFilter) && (!age || ageOf(gm.t.yob) === age) && (!only || gm.pp.length))
+    .filter(gm => (!g || gm.t.g === g) && (!clubFilter || gm.t.club === clubFilter) && (!age || gm.t.age === age) && (!only || gm.pp.length))
     .sort((a, b) => a.d - b.d || timeVal(a.time) - timeVal(b.time));
   if (!list.length) { $('gList').innerHTML = '<p class="empty">No games match. Try another week, or turn off "Only games with portal players".</p>'; return; }
   const days = [...new Set(list.map(x => x.date))];
@@ -626,7 +626,7 @@ function renderGames() {
     const c = clubById(gm.t.club), place = gm.address || gm.field;
     const map = place ? `<a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(place)}" target="_blank" rel="noopener"><span class="vn">${esc(gm.field || 'Field')}${gm.fieldNo ? ', ' + esc(gm.fieldNo) : ''}</span>${gm.address ? `<span class="ad">${esc(gm.address)}</span>` : ''}<span class="om">Open map</span></a>` : '<span class="sub">Field not set</span>';
     return `<tr class="gm"><td class="tm">${esc(gm.time)}</td>
-      <td class="wh"><div class="who">${logo(gm.t.club) ? `<img src="${logo(gm.t.club)}" alt="">` : ''}<div><span class="nm">${esc(teamLabel(gm.t.club, gm.t.name))}</span><span class="sub">${gm.t.yob} ${ageOf(gm.t.yob)} ${gw(gm.t.g)}</span>${gm.t.schedule ? `<a class="sched" href="${esc(gm.t.schedule)}" target="_blank" rel="noopener">League schedule</a>` : ''}</div></div></td>
+      <td class="wh"><div class="who">${logo(gm.t.club) ? `<img src="${logo(gm.t.club)}" alt="">` : ''}<div><span class="nm">${esc(teamLabel(gm.t.club, gm.t.name))}</span><span class="sub">${esc(gm.t.age)} ${gw(gm.t.g)}</span>${gm.t.schedule ? `<a class="sched" href="${esc(gm.t.schedule)}" target="_blank" rel="noopener">League schedule</a>` : ''}</div></div></td>
       <td class="vs">${gm.home ? 'Home vs' : 'Away at'} <b>${esc(gm.opp)}</b>${map}</td>
       <td class="pp">${gm.pp.length ? gm.pp.map(p => esc(p.name) + (p.rsl ? '<span class="badge">RSL</span>' : '') + (p.dp ? '<span class="badge dp">DP</span>' : '')).join(', ') : '<span class="none">No portal players</span>'}</td></tr>`;
   }).join('')}</tbody></table>`).join('');
@@ -648,9 +648,9 @@ function renderMine() {
   const cid = myClubId(), c = clubById(cid);
   $('adminClubBar').hidden = D.user.role !== 'Admin';
   $('mineTitle').textContent = (D.user.role === 'Admin' ? c.short + ' players' : 'Your players');
-  const rows = D.players.filter(p => p.club === cid).sort((a, b) => b.yob - a.yob || a.name.localeCompare(b.name));
+  const rows = D.players.filter(p => p.club === cid).sort((a, b) => ageNum(a.age) - ageNum(b.age) || a.name.localeCompare(b.name));
   $('mRows').innerHTML = rows.length ? rows.map(p => `<tr class="pl${askRemove === p.id ? ' asking' : ''}">
-    <td class="yr">${p.yob || ''}<small>${ageOf(p.yob)} ${gw(p.g)}</small></td>
+    <td class="yr">${esc(p.age || '')}<small>${gw(p.g)}</small></td>
     <td class="wh"><div class="who"><div><span class="nm">${esc(p.name)}</span><span class="sub">${esc(p.team || 'Team not set')}${p.pos ? ' &middot; ' + esc(p.pos) : ''}</span></div></div></td>
     <td class="tg"><span class="badges">${tagsFor(p)}</span></td>
     <td class="ct" style="white-space:normal">${mineStatus(p)}</td>
@@ -667,9 +667,9 @@ $('mRows').onclick = async e => {
 $('adminClub').onchange = e => { adminClub = e.target.value; render(); };
 function renderAdd() {
   const cid = myClubId();
-  const teams = D.teams.filter(t => t.club === cid).sort((a, b) => b.yob - a.yob || a.name.localeCompare(b.name));
+  const teams = D.teams.filter(t => t.club === cid).sort((a, b) => (a.g > b.g ? 1 : a.g < b.g ? -1 : 0) || ageNum(a.age) - ageNum(b.age));
   const cur = $('aTeam').value;
-  $('aTeam').innerHTML = '<option value="">Choose a team</option>' + teams.map(t => `<option value="${esc(t.id)}">${esc(teamLabel(t.club, t.name))} (born ${t.yob})</option>`).join('');
+  $('aTeam').innerHTML = '<option value="">Choose a team</option>' + teams.map(t => `<option value="${esc(t.id)}">${esc(teamLabel(t.club, t.name))}</option>`).join('');
   if (cur) $('aTeam').value = cur;
   if (!teams.length) { $('aErr').hidden = false; $('aErr').textContent = 'No teams are set up for your club yet. Ask the portal admin to add them.'; }
 }
@@ -691,8 +691,7 @@ function setupForms() {
   const ages = ['U13','U14','U15','U16','U17','U19'];
   const ageOpts = '<option value="">All ages</option>' + ages.map(a => `<option>${a}</option>`).join('');
   if (!$('fAge').options.length) { $('fAge').innerHTML = ageOpts; $('wAge').innerHTML = ageOpts; }
-  const Y = seasonEnd();
-  $('sYob').innerHTML = '<option value="">Not sure</option>' + Array.from({ length: 7 }, (_, i) => Y - 13 - i).map(y => `<option value="${y}">${y} (${ageOf(y)})</option>`).join('');
+  $('sYob').innerHTML = '<option value="">Not sure</option>' + AGE_GROUPS.map(a => `<option>${a}</option>`).join('');
   $('sClub').innerHTML = '<option value="">Choose the club</option>' + D.clubs.map(c => `<option value="${esc(c.id)}">${esc(c.full)}</option>`).join('');
   $('adminClub').innerHTML = D.clubs.map(c => `<option value="${esc(c.id)}"${c.id === adminClub ? ' selected' : ''}>${esc(c.full)}</option>`).join('');
   if (!$('wSel').options.length) $('wSel').innerHTML = [0,1,2].map(w => { const a = weekStart(w), b = new Date(a); b.setDate(b.getDate() + 6);
