@@ -231,6 +231,7 @@ textarea.input{height:auto;min-height:92px;padding:10px 12px;resize:vertical}
 .note{margin:0;padding:12px 14px;background:#f2f4f7;border-radius:8px;font-size:15px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .back{margin:22px 0 0}.linkbtn.dark{color:var(--claret);font-weight:600}
+.gm.ug td{background:#f6f9fc}.gm.ug td.tm{box-shadow:inset 4px 0 0 var(--sky)}.gm.ug.mine td{background:#eaf4fb}.gm.ug.mine td.tm{box-shadow:inset 4px 0 0 var(--claret)}
 .famlink{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 20px;font-size:14px;color:#667085}
 .famlink input{flex:1;min-width:200px;max-width:420px;font:inherit;font-size:13px;padding:8px 10px;border:1px solid #d0d5dd;border-radius:8px;background:#f9fafb;color:#344054}
 .badge.pend{border-style:dashed}
@@ -338,13 +339,15 @@ td.tm{white-space:nowrap;font-weight:600;width:5.6em}
   <section id="vGames" role="tabpanel" hidden>
     <div class="sec">
       <h2>League games</h2>
-      <p class="lede">Regional League games for partner club teams, with any portal players on each roster. Use it to plan which games to watch.</p>
+      <p class="lede">Regional League games for partner club teams, with any portal players on each roster, alongside Union ECNL games. Pick a Union team to see which Regional League games you can make around it.</p>
       <div class="bar">
         <div class="fld"><span class="lbl" id="g2Lbl">Players</span>
           <div class="seg" role="group" aria-labelledby="g2Lbl" id="gSeg2"><button type="button" data-g="B">Boys</button><button type="button" data-g="G">Girls</button><button type="button" data-g="">All</button></div></div>
         <div class="fld"><label for="wSel">Week</label><select class="select" id="wSel"></select></div>
         <div class="fld"><label for="wAge">Age group</label><select class="select" id="wAge"></select></div>
+        <div class="fld"><label for="wUnion">Check against</label><select class="select" id="wUnion"></select></div>
         <label class="check" style="align-self:flex-end;height:46px;align-items:center"><input type="checkbox" id="wOnly" checked> Only games with portal players</label>
+        <label class="check" id="wFreeWrap" style="align-self:flex-end;height:46px;align-items:center" hidden><input type="checkbox" id="wFree"> Only games I can make</label>
       </div>
       <div id="gList"></div>
     </div>
@@ -381,6 +384,32 @@ td.tm{white-space:nowrap;font-weight:600;width:5.6em}
         <p class="ferr" id="aErr" hidden></p>
         <div><button class="btn" type="submit" id="aBtn">Add to the portal</button></div>
       </form>
+    </div>
+  </section>
+
+  <!-- Club: guest players -->
+  <section id="vGuests" role="tabpanel" hidden>
+    <div class="sec">
+      <h2>Ask for a Union guest player</h2>
+      <p class="lede">For Union players linked to your club. Pick the player and one of your games. Games that clash with their Union schedule are greyed out. The Union director approves first, then the family gets an email to accept or decline.</p>
+      <p class="note" id="gNone" hidden>No Union players are linked to your club yet. The Union adds them on the Union Players tab of the Sheet.</p>
+      <form id="guestForm" class="form" novalidate>
+        <div class="row2">
+          <div class="fld"><label for="gPlayer">Union player</label><select class="select" id="gPlayer" required></select></div>
+          <div class="fld"><label for="gGame">Game</label><select class="select" id="gGame" required></select></div>
+        </div>
+        <p class="sub" id="gHint"></p>
+        <div class="fld"><label for="gNote">Note for the Union director <span class="opt">optional</span></label><input class="input" id="gNote" maxlength="300" placeholder="Short a center back this weekend" autocomplete="off"></div>
+        <p class="ferr" id="gErr" hidden></p>
+        <div><button class="btn" type="submit" id="gBtn">Send to the Union director</button></div>
+      </form>
+    </div>
+    <div class="sec">
+      <h2>Your guest requests</h2>
+      <table>
+        <thead><tr><th>Player</th><th>Game</th><th>Where it stands</th><th><span class="sr">Withdraw</span></th></tr></thead>
+        <tbody id="gRows"></tbody>
+      </table>
     </div>
   </section>
 
@@ -573,7 +602,7 @@ $('slipX').onclick = hideSlip;
 async function busy(btn, fn) { const t = btn && btn.textContent; if (btn) { btn.disabled = true; btn.textContent = 'Working'; } try { return await fn(); } finally { if (btn) { btn.disabled = false; btn.textContent = t; } } }
 
 /* ---------- sign in ---------- */
-function showOnly(id) { ['vLogin','vLoading','vRequest','vPlayers','vGames','vMine','vAdd'].forEach(v => $(v).hidden = v !== id); }
+function showOnly(id) { ['vLogin','vLoading','vRequest','vPlayers','vGames','vMine','vAdd','vGuests'].forEach(v => $(v).hidden = v !== id); }
 const familyUrl = () => CONFIG.FAMILY_URL || (location.origin + location.pathname + '#request');
 const LOGIN_CLUBS = [['bryc','BRYC'],['herndon','Herndon'],['lmvsc','LMVSC'],['valor','Valor'],['viva','VIVA'],['vys','VYS']];
 $('hdrClubs').innerHTML = LOGIN_CLUBS.map(([id, n]) => `<img src="${LOGOS[id]}" alt="" title="${n}">`).join('');
@@ -624,7 +653,7 @@ $('viewAs').onchange = e => { viewAs = e.target.value; roleDefaults(); hideSlip(
 function tabsFor() {
   const t = [];
   if (isUnion()) t.push(['players','Players','On the portal'], ['games','League games','Partner team schedules']);
-  if (isClub()) t.push(['mine', role() === 'Admin' ? 'Club players' : 'Your players','Where each one stands'], ['add','Add a player','One short form']);
+  if (isClub()) t.push(['mine', role() === 'Admin' ? 'Club players' : 'Your players','Where each one stands'], ['add','Add a player','One short form'], ['guests','Guest players','Ask for a Union player']);
   return t;
 }
 function render() {
@@ -639,11 +668,12 @@ function render() {
   $('strip').hidden = !(view === 'players' || view === 'games');
   renderCrests();
   document.querySelectorAll('#gSeg button,#gSeg2 button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === g));
-  showOnly({ players:'vPlayers', games:'vGames', mine:'vMine', add:'vAdd' }[view]);
+  showOnly({ players:'vPlayers', games:'vGames', mine:'vMine', add:'vAdd', guests:'vGuests' }[view]);
   if (view === 'players') renderPlayers();
   if (view === 'games') renderGames();
   if (view === 'mine') renderMine();
   if (view === 'add') renderAdd();
+  if (view === 'guests') renderGuests();
 }
 $('tabs').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; view = b.dataset.v; hideSlip(); render(); };
 function renderCrests() {
@@ -760,28 +790,53 @@ $('sugForm').onsubmit = async e => {
 
 /* ---------- Union: league games ---------- */
 function weekStart(offset) { const d = today(); const day = (d.getDay() + 6) % 7; d.setDate(d.getDate() - day + offset * 7); return d; }
+function mins(t) { const m = String(t || '').match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i); if (!m) return null; let h = +m[1] % 12; if ((m[3] || '').toUpperCase() === 'PM' || (!m[3] && +m[1] >= 12)) h += 12; if (!m[3] && +m[1] === 12) h = 12; return h * 60 + +m[2]; }
+// Same rule as the script: busy from arrive-early before your kickoff to the end of your game, plus travel each way.
+function canMake(other, mine) {
+  const S = D.sched || { game: 90, arrive: 45, travel: 45 }, o = mins(other.time);
+  let v = 'yes';
+  mine.forEach(gm => {
+    if (gm.date !== other.date || v === 'no') return;
+    const s0 = mins(gm.time);
+    if (o === null || s0 === null) { v = 'check'; return; }
+    if (o < s0 + S.game + S.travel && o + S.game + S.travel > s0 - S.arrive) v = 'no';
+  });
+  return v;
+}
+const verdictTag = v => v === 'yes' ? '<span class="st ok">You can make it</span>' : v === 'no' ? '<span class="st hold">Clashes with your game</span>' : '<span class="st wait">Check the time</span>';
+const unionCrest = () => (document.querySelector('.crest-mark') || {}).src || '';
 function renderGames() {
-  const w = +$('wSel').value || 0, age = $('wAge').value, only = $('wOnly').checked;
+  const w = +$('wSel').value || 0, age = $('wAge').value, only = $('wOnly').checked, ut = $('wUnion').value, free = ut && $('wFree').checked;
+  $('wFreeWrap').hidden = !ut;
   const from = weekStart(w), to = new Date(from); to.setDate(to.getDate() + 6);
+  const inWeek = d => d >= new Date(from.getFullYear(), from.getMonth(), from.getDate()) && d <= new Date(to.getFullYear(), to.getMonth(), to.getDate(), 23);
   const teams = Object.fromEntries(D.teams.map(t => [t.id, t]));
-  const list = D.games.map(gm => ({ ...gm, t: teams[gm.teamId], d: fromIso(gm.date) }))
-    .filter(gm => gm.t && gm.d >= new Date(from.getFullYear(), from.getMonth(), from.getDate()) && gm.d <= new Date(to.getFullYear(), to.getMonth(), to.getDate(), 23))
-    .map(gm => ({ ...gm, pp: D.players.filter(p => p.teamId === gm.teamId) }))
-    .filter(gm => (!g || gm.t.g === g) && (!clubFilter || gm.t.club === clubFilter) && (!age || gm.t.age === age) && (!only || gm.pp.length))
-    .sort((a, b) => a.d - b.d || timeVal(a.time) - timeVal(b.time));
-  if (!list.length) { $('gList').innerHTML = '<p class="empty">No games match. Try another week, or turn off "Only games with portal players".</p>'; return; }
+  const uteams = Object.fromEntries((D.unionTeams || []).map(t => [t.id, t]));
+  const mine = (D.unionGames || []).filter(gm => gm.teamId === ut);
+  const rl = D.games.map(gm => ({ ...gm, t: teams[gm.teamId], d: fromIso(gm.date), kind: 'rl' }))
+    .filter(gm => gm.t && inWeek(gm.d))
+    .map(gm => ({ ...gm, pp: D.players.filter(p => p.teamId === gm.teamId), v: ut ? canMake(gm, mine) : '' }))
+    .filter(gm => (!g || gm.t.g === g) && (!clubFilter || gm.t.club === clubFilter) && (!age || gm.t.age === age) && (!only || gm.pp.length) && (!free || gm.v === 'yes'));
+  const un = (D.unionGames || []).map(gm => ({ ...gm, t: uteams[gm.teamId], d: fromIso(gm.date), kind: 'union' }))
+    .filter(gm => gm.t && inWeek(gm.d) && (ut ? gm.teamId === ut : (!g || gm.t.g === g) && (!age || gm.t.age === age)));
+  const list = rl.concat(un).sort((a, b) => a.d - b.d || timeVal(a.time) - timeVal(b.time));
+  if (!list.length) { $('gList').innerHTML = '<p class="empty">No games match. Try another week, or turn off the filters.</p>'; return; }
   const days = [...new Set(list.map(x => x.date))];
+  const mapOf = gm => { const place = gm.address || gm.field;
+    return place ? `<a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(place)}" target="_blank" rel="noopener"><span class="vn">${esc(gm.field || 'Field')}${gm.fieldNo ? ', ' + esc(gm.fieldNo) : ''}</span>${gm.address ? `<span class="ad">${esc(gm.address)}</span>` : ''}<span class="om">Open map</span></a>` : '<span class="sub">Field not set</span>'; };
   $('gList').innerHTML = days.map(day => `<span class="day">${fmt(fromIso(day))}</span><table><tbody>${list.filter(x => x.date === day).map(gm => {
-    const c = clubById(gm.t.club), place = gm.address || gm.field;
-    const map = place ? `<a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(place)}" target="_blank" rel="noopener"><span class="vn">${esc(gm.field || 'Field')}${gm.fieldNo ? ', ' + esc(gm.fieldNo) : ''}</span>${gm.address ? `<span class="ad">${esc(gm.address)}</span>` : ''}<span class="om">Open map</span></a>` : '<span class="sub">Field not set</span>';
+    if (gm.kind === 'union') return `<tr class="gm ug${gm.teamId === ut ? ' mine' : ''}"><td class="tm">${esc(gm.time)}</td>
+      <td class="wh"><div class="who"><img src="${unionCrest()}" alt=""><div><span class="nm">${esc(gm.t.name)}</span><span class="sub">${esc(gm.t.age)} ${gw(gm.t.g)} &middot; Union ECNL</span></div></div></td>
+      <td class="vs">${gm.home ? 'Home vs' : 'Away at'} <b>${esc(gm.opp)}</b>${mapOf(gm)}</td>
+      <td class="pp">${gm.teamId === ut ? '<span class="st">Your game</span>' : '<span class="none">Union game</span>'}</td></tr>`;
     return `<tr class="gm"><td class="tm">${esc(gm.time)}</td>
       <td class="wh"><div class="who">${logo(gm.t.club) ? `<img src="${logo(gm.t.club)}" alt="">` : ''}<div><span class="nm">${esc(teamLabel(gm.t.club, gm.t.name))}</span><span class="sub">${esc(gm.t.age)} ${gw(gm.t.g)}</span>${gm.t.schedule ? `<a class="sched" href="${esc(gm.t.schedule)}" target="_blank" rel="noopener">League schedule</a>` : ''}</div></div></td>
-      <td class="vs">${gm.home ? 'Home vs' : 'Away at'} <b>${esc(gm.opp)}</b>${map}</td>
-      <td class="pp">${gm.pp.length ? gm.pp.map(p => esc(p.name) + (p.rsl ? '<span class="badge">RSL</span>' : '') + (p.dp ? '<span class="badge dp">DP</span>' : '')).join(', ') : '<span class="none">No portal players</span>'}</td></tr>`;
+      <td class="vs">${gm.home ? 'Home vs' : 'Away at'} <b>${esc(gm.opp)}</b>${mapOf(gm)}</td>
+      <td class="pp">${gm.v ? verdictTag(gm.v) + '<br>' : ''}${gm.pp.length ? gm.pp.map(p => esc(p.name) + (p.rsl ? '<span class="badge">RSL</span>' : '') + (p.dp ? '<span class="badge dp">DP</span>' : '')).join(', ') : '<span class="none">No portal players</span>'}</td></tr>`;
   }).join('')}</tbody></table>`).join('');
 }
 function timeVal(t) { const m = String(t).match(/(\d+):(\d+)\s*(AM|PM)?/i); if (!m) return 9999; let h = +m[1] % 12; if ((m[3] || '').toUpperCase() === 'PM') h += 12; return h * 60 + +m[2]; }
-['wSel','wAge','wOnly'].forEach(id => $(id).onchange = renderGames);
+['wSel','wAge','wOnly','wUnion','wFree'].forEach(id => $(id).onchange = renderGames);
 
 /* ---------- Club: players and add ---------- */
 const myClubId = () => isAdmin() ? (viewAs.indexOf('club:') === 0 ? viewAs.slice(5) : adminClub) : D.user.club;
@@ -852,6 +907,61 @@ $('addForm').onsubmit = async e => {
   });
 };
 
+/* ---------- Club: guest players ---------- */
+let guestOpts = [];
+const GUEST_OPEN = ['Waiting on Union', 'Waiting on family'];
+function guestStatus(s) {
+  return { 'Waiting on Union': '<span class="st wait">Waiting on the Union director</span>', 'Waiting on family': '<span class="st wait">Union approved. Waiting on the family.</span>',
+    'Accepted': '<span class="st ok">Accepted. Add them to the game roster.</span>', 'Declined by Union': '<span class="st hold">Declined by the Union</span>',
+    'Declined by family': '<span class="st hold">Declined by the family</span>', 'Withdrawn': '<span class="st">Withdrawn</span>' }[s] || esc(s);
+}
+function renderGuests() {
+  const cid = myClubId(), ups = (D.unionPlayers || []).filter(p => p.club === cid).sort((a, b) => a.name.localeCompare(b.name));
+  $('gNone').hidden = !!ups.length; $('guestForm').hidden = !ups.length;
+  const cur = $('gPlayer').value;
+  $('gPlayer').innerHTML = '<option value="">Choose a player</option>' + ups.map(p => `<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.team)})</option>`).join('');
+  if (cur && ups.some(p => p.id === cur)) $('gPlayer').value = cur;
+  guestGames();
+  const rows = (D.guests || []).filter(r => r.club === cid).sort((a, b) => (a.date < b.date ? 1 : -1));
+  $('gRows').innerHTML = rows.length ? rows.map(r => `<tr class="pl"><td class="wh"><span class="nm">${esc(r.player)}</span></td>
+    <td><span class="nm" style="font-weight:500">${esc(r.team)}</span><span class="sub">${fmt(fromIso(r.date))}${r.time ? ', ' + esc(r.time) : ''} vs ${esc(r.opp)}</span></td>
+    <td class="ct" style="white-space:normal">${guestStatus(r.status)}</td>
+    <td class="mo">${GUEST_OPEN.includes(r.status) ? `<button type="button" class="btn sm ghost" data-gw="${esc(r.id)}">Withdraw</button>` : ''}</td></tr>`).join('')
+    : '<tr><td class="empty" colspan="4">No guest requests yet.</td></tr>';
+}
+function guestGames() {
+  const p = (D.unionPlayers || []).find(x => x.id === $('gPlayer').value);
+  if (!p) { $('gGame').innerHTML = '<option value="">Choose a player first</option>'; $('gHint').textContent = ''; guestOpts = []; return; }
+  const cid = myClubId(), teams = Object.fromEntries(D.teams.map(t => [t.id, t])), todayIso = D.today;
+  const mine = (D.unionGames || []).filter(gm => gm.teamId === p.team);
+  const yearTeam = (D.guestYear || []).find(x => x.playerId === p.id);
+  guestOpts = D.games.map(gm => ({ ...gm, t: teams[gm.teamId] }))
+    .filter(gm => gm.t && gm.t.club === cid && gm.t.g === p.g && ageNum(gm.t.age) >= ageNum(p.age) && gm.date >= todayIso)
+    .sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : timeVal(a.time) - timeVal(b.time))
+    .map(gm => { const v = canMake(gm, mine), other = yearTeam && yearTeam.team !== gm.teamId ? yearTeam.team : '';
+      return { ...gm, v, why: other ? 'already guested for ' + other + ' this year' : v === 'no' ? 'clashes with their Union game' : v === 'check' ? 'check the times' : '' }; });
+  $('gGame').innerHTML = (guestOpts.length ? '<option value="">Choose a game</option>' : '<option value="">No upcoming games they can play in</option>') +
+    guestOpts.map((gm, i) => `<option value="${i}"${gm.v === 'no' || gm.why.indexOf('already') === 0 ? ' disabled' : ''}>${esc(fmt(fromIso(gm.date)))}${gm.time ? ', ' + esc(gm.time) : ''} &middot; ${esc(gm.t.name)} ${gm.home ? 'vs' : 'at'} ${esc(gm.opp)}${gm.why ? ' (' + esc(gm.why) + ')' : ''}</option>`).join('');
+  $('gHint').textContent = `${p.name} is ${p.age} ${gw(p.g)}, so only your ${p.age} or older ${gw(p.g)} teams are listed. Players can guest for one Regional League team per calendar year.`;
+}
+$('gPlayer').onchange = guestGames;
+$('guestForm').onsubmit = async e => {
+  e.preventDefault();
+  const p = (D.unionPlayers || []).find(x => x.id === $('gPlayer').value), gm = guestOpts[+$('gGame').value];
+  const err = !p ? 'Choose a Union player.' : ($('gGame').value === '' || !gm) ? 'Choose a game.' : '';
+  $('gErr').hidden = !err; $('gErr').textContent = err; if (err) return;
+  await busy($('gBtn'), async () => {
+    try { await api('guestRequest', { unionPlayerId: p.id, teamId: gm.teamId, date: gm.date, time: gm.time, opp: gm.opp, note: $('gNote').value.trim(), club: myClubId() });
+      $('gNote').value = ''; $('gGame').value = ''; await reload();
+      slip(`<b>Asked the Union director for ${esc(p.name)}.</b> If they approve, the family gets an email to accept or decline. You will get an email at each step.`); }
+    catch (x) { $('gErr').hidden = false; $('gErr').textContent = x.message; }
+  });
+};
+$('gRows').onclick = async e => {
+  const b = e.target.closest('[data-gw]'); if (!b) return;
+  await busy(b, async () => { try { await api('guestWithdraw', { requestId: b.dataset.gw }); await reload(); slip('<b>Withdrew the guest request.</b> Everyone involved was told.'); } catch (x) { slip(esc(x.message), true); } });
+};
+
 /* ---------- form options ---------- */
 function setDefaults() { $('sG').value = g === 'G' ? 'G' : 'B'; }
 function setupForms() {
@@ -865,6 +975,10 @@ function setupForms() {
     return `<option value="${w}">${['This week','Next week','In two weeks'][w]}, ${a.toLocaleDateString('en-US',{month:'short',day:'numeric'})} to ${b.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</option>`; }).join('');
   document.querySelectorAll('.wd').forEach(s => s.textContent = D.waitDays === 1 ? 'one day' : D.waitDays + ' days');
   $('famUrl').value = familyUrl();
+  const curU = $('wUnion').value;
+  $('wUnion').innerHTML = '<option value="">No Union team</option>' + (D.unionTeams || []).slice().sort((a, b) => (a.g > b.g ? 1 : a.g < b.g ? -1 : 0) || ageNum(a.age) - ageNum(b.age))
+    .map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
+  if (curU && (D.unionTeams || []).some(t => t.id === curU)) $('wUnion').value = curU;
   setDefaults();
 }
 
