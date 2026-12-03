@@ -228,6 +228,9 @@ thead th{text-align:left;font-size:13px;font-weight:600;color:var(--claret);back
 tbody td{padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:middle}
 tr.pl:nth-of-type(4n+3){background:#fbf8f3}
 tr.pl.open{background:var(--sky-lt)}
+tr.pl.paused td:not(.ct):not(.mo){opacity:.55}
+.acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.ask select{font:inherit;font-size:13px;font-weight:500;padding:6px 8px;border:1px solid #d0d5dd;border-radius:8px;background:#fff;color:#1c1a1d;max-width:15em}
 td.yr{font-family:var(--serif);font-size:21px;line-height:1;color:var(--claret);white-space:nowrap;width:4.6em}
 td.yr small{display:block;font-family:var(--sans);font-size:11px;color:var(--soft);margin-top:3px}
 .who{display:flex;align-items:center;gap:9px}.who img{width:26px;height:26px;object-fit:contain;flex:none}.who>div{min-width:0}
@@ -267,7 +270,7 @@ tr.det td{background:var(--sky-lt);padding:6px 16px 16px;border-bottom:2px solid
   <section id="vPlayers" role="tabpanel" hidden>
     <div class="sec">
       <h2>On the portal</h2>
-      <p class="lede">Every player here was added by their club director. Reach out emails the club director and coach. You can contact the parents after <span class="wd">two days</span> unless the director flags a concern. Players on Regional select (RSL) or Discovery (DP) are already open for contact, coach copied.</p>
+      <p class="lede">Every player here was added by their club director. Reach out emails the club director and coach. You can contact the parents after <span class="wd">two days</span> unless the director flags a concern. Players on Regional select (RSL) or Discovery (DP) are already open for contact, coach copied, unless their club has paused them.</p>
       <div class="bar">
         <div class="fld"><span class="lbl" id="gLbl">Players</span>
           <div class="seg" role="group" aria-labelledby="gLbl" id="gSeg"><button type="button" data-g="B">Boys</button><button type="button" data-g="G">Girls</button><button type="button" data-g="">All</button></div></div>
@@ -338,9 +341,9 @@ td.tm{white-space:nowrap;font-weight:600;width:5.6em}
     <div class="sec">
       <div class="bar" id="adminClubBar" hidden><div class="fld"><label for="adminClub">Working as club</label><select class="select" id="adminClub"></select></div></div>
       <h2 id="mineTitle">Your players</h2>
-      <p class="lede">Requests from Union directors come to you by email, with the buttons in the email. This list shows where each of your players stands.</p>
+      <p class="lede">Requests from Union directors come to you by email, with the buttons in the email. This list shows where each of your players stands. Pause stops Union contact for a while and tells the Union directors. Remove takes a player off the portal.</p>
       <table>
-        <thead><tr><th>Age</th><th>Player</th><th>Tags</th><th>Where it stands</th><th><span class="sr">Remove</span></th></tr></thead>
+        <thead><tr><th>Age</th><th>Player</th><th>Tags</th><th>Where it stands</th><th><span class="sr">Pause or remove</span></th></tr></thead>
         <tbody id="mRows"></tbody>
       </table>
     </div>
@@ -483,7 +486,8 @@ const STORE = 'fvuPartnerPortal';
 /* ---------- state ---------- */
 let session = null, D = null, view = '', g = '', clubFilter = '', adminClub = '';
 const openRows = new Set();
-let askReach = null, askRemove = null;
+let askReach = null, askRemove = null, askPause = null;
+const PAUSE_REASONS = ['Injured', 'Committed to another program', 'Family asked for a break', 'Other, will explain by phone'];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today = () => { const d = new Date(); d.setHours(12,0,0,0); return d; };
@@ -589,11 +593,14 @@ function contactShort(p) {
   if (p.status === 'listed' && !listed(p)) return `<button type="button" class="btn sm" data-reach="${esc(p.id)}">Reach out</button>`;
   if (p.status === 'open') return `<span class="st ok">Contact open</span>`;
   if (p.status === 'waiting') return `<span class="st wait">Club emailed, opens ${fmt(fromIso(p.opensOn))}</span>`;
-  if (p.status === 'hold') return `<span class="st hold">Concern flagged</span>`;
+  if (p.status === 'hold') return `<span class="st hold">${p.paused ? 'Paused by club' : 'Concern flagged'}</span>`;
   return '';
 }
 function contactLong(p) {
   const c = clubById(p.club).short;
+  if (p.status === 'hold') return p.paused
+    ? `The ${esc(c)} director paused contact${p.holdNote ? ' (' + esc(p.holdNote) + ')' : ''}. Do not contact the family until they resume it. Call the director if you need to talk it through.`
+    : `The ${esc(c)} director flagged a concern${p.holdNote ? ': "' + esc(p.holdNote) + '"' : ''}. Call them before contacting the family.`;
   if (p.dpAsked && !listed(p)) return `You asked the ${esc(c)} director to approve Discovery. Until they do, contact works as it did before. ` + (p.status === 'listed' ? 'Reach out still works.' : '');
   if (listed(p)) return `On a Union list, so you can contact the parents directly. Copy Coach ${esc(p.coach || 'on the team')} on every message.`;
   if (p.status === 'listed') return `Reach out emails the ${esc(c)} director and coach. You can contact the parents ${D.waitDays} days later unless the director flags a concern.`;
@@ -619,7 +626,7 @@ function renderPlayers() {
   ).sort((a, b) => ageNum(a.age) - ageNum(b.age) || a.name.split(' ').pop().localeCompare(b.name.split(' ').pop()));
   $('pRows').innerHTML = rows.length ? rows.map(p => {
     const c = clubById(p.club), op = openRows.has(p.id);
-    return `<tr class="pl${op ? ' open' : ''}${askReach === p.id ? ' asking' : ''}">
+    return `<tr class="pl${op ? ' open' : ''}${askReach === p.id ? ' asking' : ''}${p.status === 'hold' ? ' paused' : ''}">
       <td class="yr">${esc(p.age || '')}<small>${gw(p.g)}</small></td>
       <td class="wh"><div class="who">${logo(p.club) ? `<img src="${logo(p.club)}" alt="">` : ''}<div><span class="nm">${esc(p.name)}</span><span class="sub">${esc(p.team ? teamLabel(p.club, p.team) : c.short + ' · Team not set')}</span></div></div></td>
       <td class="note" title="${esc(p.note)}">${esc(p.note)}</td>
@@ -633,8 +640,8 @@ function renderPlayers() {
       <div class="dwide"><b>Club note</b>${esc(p.note || 'None')}</div>
       <div class="dwide"><b>Contact</b>${contactLong(p)}</div>
       <div class="dwide"><b>Union lists</b><fieldset class="lists"><legend class="sr">Union lists for ${esc(p.name)}</legend>
-        <label><input type="checkbox" data-list="rsl" data-pid="${esc(p.id)}"${p.rsl ? ' checked' : ''}> Regional select (RSL)</label>
-        <label><input type="checkbox" data-list="dp" data-pid="${esc(p.id)}"${p.dp || p.dpAsked ? ' checked' : ''}> ${p.dpAsked ? 'Discovery player (DP), waiting on the club. Untick to withdraw.' : 'Discovery player (DP)'}</label></fieldset>
+        <label><input type="checkbox" data-list="rsl" data-pid="${esc(p.id)}"${p.rsl ? ' checked' : ''}${p.status === 'hold' && !p.rsl ? ' disabled' : ''}> Regional select (RSL)</label>
+        <label><input type="checkbox" data-list="dp" data-pid="${esc(p.id)}"${p.dp || p.dpAsked ? ' checked' : ''}${p.status === 'hold' && !p.dp && !p.dpAsked ? ' disabled' : ''}> ${p.dpAsked ? 'Discovery player (DP), waiting on the club. Untick to withdraw.' : 'Discovery player (DP)'}</label></fieldset>
         <p class="sub" style="margin-top:4px">Regional select opens contact right away. Discovery asks the club director to approve first.</p></div>
     </div></td></tr>`;
   }).join('') : `<tr><td class="empty" colspan="6">No players match. Try another age group, list or club.</td></tr>`;
@@ -709,6 +716,9 @@ function timeVal(t) { const m = String(t).match(/(\d+):(\d+)\s*(AM|PM)?/i); if (
 /* ---------- Club: players and add ---------- */
 const myClubId = () => D.user.role === 'Admin' ? adminClub : D.user.club;
 function mineStatus(p) {
+  if (p.status === 'hold') return p.paused
+    ? `<span class="st hold">Paused${p.holdNote ? ': ' + esc(p.holdNote) : ''}. Union told not to contact the family.</span>`
+    : `<span class="st hold">Concern flagged. The Union director will call you first.</span>`;
   if (p.dpAsked) return `<span class="st wait">Union asked about Discovery. Answer from your email.</span>`;
   if (listed(p)) return `<span class="st ok">Contact open (Union list)</span>`;
   if (p.status === 'listed') return `<span class="st">On portal</span>`;
@@ -722,18 +732,32 @@ function renderMine() {
   $('adminClubBar').hidden = D.user.role !== 'Admin';
   $('mineTitle').textContent = (D.user.role === 'Admin' ? c.short + ' players' : 'Your players');
   const rows = D.players.filter(p => p.club === cid).sort((a, b) => ageNum(a.age) - ageNum(b.age) || a.name.localeCompare(b.name));
-  $('mRows').innerHTML = rows.length ? rows.map(p => `<tr class="pl${askRemove === p.id ? ' asking' : ''}">
+  $('mRows').innerHTML = rows.length ? rows.map(p => `<tr class="pl${askRemove === p.id || askPause === p.id ? ' asking' : ''}">
     <td class="yr">${esc(p.age || '')}<small>${gw(p.g)}</small></td>
     <td class="wh"><div class="who"><div><span class="nm">${esc(p.name)}</span><span class="sub">${esc(p.team || 'Team not set')}${p.pos ? ' &middot; ' + esc(p.pos) : ''}</span></div></div></td>
     <td class="tg"><span class="badges">${tagsFor(p)}</span></td>
     <td class="ct" style="white-space:normal">${mineStatus(p)}</td>
-    <td class="mo">${askRemove === p.id ? `<span class="ask">Remove? <button type="button" class="btn sm" data-rm-yes="${esc(p.id)}">Yes</button><button type="button" class="btn sm ghost" data-rm-no="1">No</button></span>` : `<button type="button" class="btn sm ghost" data-rm="${esc(p.id)}">Remove</button>`}</td></tr>`).join('')
+    <td class="mo">${mineActions(p)}</td></tr>`).join('')
     : `<tr><td class="empty" colspan="5">No players yet. Use Add a player to put your first one on the portal.</td></tr>`;
+}
+function mineActions(p) {
+  if (askRemove === p.id) return `<span class="ask">Remove? <button type="button" class="btn sm" data-rm-yes="${esc(p.id)}">Yes</button><button type="button" class="btn sm ghost" data-rm-no="1">No</button></span>`;
+  if (askPause === p.id) return `<span class="ask"><label class="sr" for="pr-${esc(p.id)}">Reason</label><select id="pr-${esc(p.id)}"><option value="">No reason given</option>${PAUSE_REASONS.map(r => `<option>${esc(r)}</option>`).join('')}</select><button type="button" class="btn sm" data-pause-yes="${esc(p.id)}">Pause</button><button type="button" class="btn sm ghost" data-rm-no="1">Cancel</button></span>`;
+  const pr = p.status === 'hold' ? `<button type="button" class="btn sm" data-resume="${esc(p.id)}">Resume</button>` : `<button type="button" class="btn sm ghost" data-pause="${esc(p.id)}">Pause</button>`;
+  return `<span class="acts">${pr}<button type="button" class="btn sm ghost" data-rm="${esc(p.id)}">Remove</button></span>`;
 }
 $('mRows').onclick = async e => {
   const a = e.target.closest('[data-rm]'), y = e.target.closest('[data-rm-yes]');
-  if (e.target.closest('[data-rm-no]')) { askRemove = null; return renderMine(); }
-  if (a) { askRemove = a.dataset.rm; return renderMine(); }
+  if (e.target.closest('[data-rm-no]')) { askRemove = null; askPause = null; return renderMine(); }
+  if (a) { askRemove = a.dataset.rm; askPause = null; return renderMine(); }
+  const pa = e.target.closest('[data-pause]'), py = e.target.closest('[data-pause-yes]'), rs = e.target.closest('[data-resume]');
+  if (pa) { askPause = pa.dataset.pause; askRemove = null; return renderMine(); }
+  if (py) { const p = D.players.find(x => x.id === py.dataset.pauseYes), reason = ($('pr-' + p.id) || {}).value || '';
+    return busy(py, async () => { try { await api('pausePlayer', { playerId: p.id, reason }); askPause = null; await reload();
+      slip(`<b>Paused ${esc(p.name)}.</b> The Union directors were emailed and asked not to contact the family. Use Resume when you are ready.`); } catch (x) { slip(esc(x.message), true); } }); }
+  if (rs) { const p = D.players.find(x => x.id === rs.dataset.resume);
+    return busy(rs, async () => { try { await api('resumePlayer', { playerId: p.id }); await reload();
+      slip(`<b>Resumed ${esc(p.name)}.</b> The Union directors were told they can contact the family again.`); } catch (x) { slip(esc(x.message), true); } }); }
   if (y) { const p = D.players.find(x => x.id === y.dataset.rmYes);
     await busy(y, async () => { try { await api('removePlayer', { playerId: p.id }); askRemove = null; await reload(); slip(`<b>Removed ${esc(p.name)}.</b> Union directors no longer see this player.`); } catch (x) { slip(esc(x.message), true); } }); }
 };
