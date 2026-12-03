@@ -430,7 +430,7 @@ const gw = x => x === 'G' ? 'girls' : 'boys';
 const isUnion = () => D && ['Union Boys','Union Girls','Admin'].includes(D.user.role);
 const isClub = () => D && ['Club Director','Admin'].includes(D.user.role);
 const clubById = id => (D.clubs.find(c => c.id === id) || { id, short:id, full:id });
-const logo = id => LOGOS[id] || '';
+const logo = id => LOGOS[String(id || '').toLowerCase()] || '';
 const teamLabel = (clubId, name) => { const c = clubById(clubId).short || ''; return !name ? '' : name.toLowerCase().startsWith(c.toLowerCase()) ? name : (c + ' ' + name).trim(); };
 
 /* ---------- api ---------- */
@@ -476,7 +476,7 @@ async function reload() {
   if (!view) {
     if (D.user.role === 'Union Boys') g = 'B'; else if (D.user.role === 'Union Girls') g = 'G';
     view = isUnion() ? 'players' : 'mine';
-    if (D.user.role === 'Admin') adminClub = D.clubs[0] ? D.clubs[0].id : '';
+    if (D.user.role === 'Admin') adminClub = D.user.club || (D.clubs[0] ? D.clubs[0].id : '');
   }
   setupForms(); render();
 }
@@ -522,8 +522,8 @@ function contactShort(p) {
   if (askReach === p.id) return `<span class="ask">Email the club? <button type="button" class="btn sm" data-send="${esc(p.id)}">Send</button><button type="button" class="btn sm ghost" data-cancel="1">Cancel</button></span>`;
   if (p.status === 'listed' && !listed(p)) return `<button type="button" class="btn sm" data-reach="${esc(p.id)}">Reach out</button>`;
   if (p.status === 'open') return `<span class="st ok">Contact open</span>`;
-  if (p.status === 'waiting') return `<span class="st wait">Open ${fmt(fromIso(p.opensOn))}</span>`;
-  if (p.status === 'hold') return `<span class="st hold">Call club first</span>`;
+  if (p.status === 'waiting') return `<span class="st wait">Club emailed, opens ${fmt(fromIso(p.opensOn))}</span>`;
+  if (p.status === 'hold') return `<span class="st hold">Concern flagged</span>`;
   return '';
 }
 function contactLong(p) {
@@ -637,11 +637,11 @@ function timeVal(t) { const m = String(t).match(/(\d+):(\d+)\s*(AM|PM)?/i); if (
 /* ---------- Club: players and add ---------- */
 const myClubId = () => D.user.role === 'Admin' ? adminClub : D.user.club;
 function mineStatus(p) {
-  if (listed(p)) return `<span class="st ok">On a Union list. Contact open, coach copied.</span>`;
-  if (p.status === 'listed') return `<span class="st">On the portal</span>`;
-  if (p.status === 'waiting') return `<span class="st wait">Union asked to reach out ${fmt(fromIso(p.requestedOn))}. Contact opens ${fmt(fromIso(p.opensOn))}.</span>`;
-  if (p.status === 'open') return `<span class="st ok">Union cleared to contact the family</span>`;
-  if (p.status === 'hold') return `<span class="st hold">On hold. You flagged a concern.</span>`;
+  if (listed(p)) return `<span class="st ok">Contact open (Union list)</span>`;
+  if (p.status === 'listed') return `<span class="st">On portal</span>`;
+  if (p.status === 'waiting') return `<span class="st wait">Club emailed ${fmt(fromIso(p.requestedOn))}, contact opens ${fmt(fromIso(p.opensOn))}</span>`;
+  if (p.status === 'open') return `<span class="st ok">Contact open</span>`;
+  if (p.status === 'hold') return `<span class="st hold">Concern flagged</span>`;
   return '';
 }
 function renderMine() {
