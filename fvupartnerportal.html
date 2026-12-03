@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FVU Partner Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* FVU Partner Portal
+   Concept: the Union's own team sheet. Claret header band with the crest hanging over its edge,
+   sky and claret kit trim, index tabs, ruled rows, printed-form fields. Sky field behind the sheet.
+   Marcellus SC stands in for the FVU site font until it is confirmed. */
+:root{
+  color-scheme:light;
+  --claret:#7e1230;--claret-dk:#5e0d24;--sky:#a3d0ec;--sky-lt:#e4f1fa;--sky-md:#cfe5f4;
+  --paper:#fffdf9;--paper-dk:#f4eee7;--ink:#1c1a1d;--soft:#5f5a62;--rule:#ddd5cd;--field:#8c8288;
+  --ok:#2c6a3c;--warn:#8a4b00;
+  --serif:"Marcellus SC",Georgia,serif;--sans:"Work Sans",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--claret)}
+:focus-visible{outline:3px solid var(--claret);outline-offset:2px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* sheet and header band */
+.wrap{max-width:1200px;margin:0 auto;padding:clamp(12px,3vw,36px) max(3vw,10px) 40px}
+.sheet{background:var(--paper);box-shadow:0 1px 0 rgba(0,0,0,.08),0 22px 48px rgba(46,20,30,.28)}
+.band{position:relative;background:var(--claret);color:#fff;padding:22px 28px 26px 150px;min-height:118px;display:flex;align-items:center;gap:20px;justify-content:space-between}
+.band .crest-mark{position:absolute;left:30px;top:18px;width:96px;height:auto;z-index:2;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+.band .kicker{display:block;color:var(--sky);font-size:15px;font-weight:500;margin-bottom:2px}
+.band h1{font-size:clamp(34px,4.6vw,50px);letter-spacing:.01em}
+.who-am-i{text-align:right;font-size:14px;line-height:1.4}
+.who-am-i b{display:block;font-weight:600}
+.who-am-i span{color:var(--sky)}
+.linkbtn{background:none;border:0;padding:6px 0;color:#fff;text-decoration:underline;text-underline-offset:3px;font-size:14px;min-height:36px}
+.trim{height:8px;background:var(--sky);border-bottom:3px solid var(--claret)}
+@media(max-width:640px){
+  .band{padding:16px 16px 18px 96px;min-height:96px;flex-wrap:wrap}
+  .band .crest-mark{left:14px;top:14px;width:66px}
+  .who-am-i{text-align:left;width:100%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<main class="sheet">
+  <header class="band">
+    <img class="crest-mark" src="logos/fvu-crest.webp" alt="Fairfax VA Union crest">
+    <div>
+      <span class="kicker">Fairfax VA Union</span>
+      <h1>Partner Portal</h1>
+    </div>
+    <div class="who-am-i" id="whoami" hidden></div>
+  </header>
+  <div class="trim" aria-hidden="true"></div>
+
+<style>
+/* index tabs */
+.tabs{display:flex;gap:6px;padding:18px 28px 0;border-bottom:2px solid var(--claret);background:var(--paper)}
+.tab{position:relative;background:var(--paper-dk);border:1.5px solid var(--rule);border-bottom:0;padding:9px 18px 8px;min-height:48px;text-align:left;color:var(--soft);font-weight:600;font-size:15px;margin-bottom:-2px}
+.tab small{display:block;font-weight:400;font-size:12px;color:var(--soft)}
+.tab[aria-selected=true]{background:var(--paper);color:var(--claret);border-color:var(--claret);border-width:2px;border-top-width:5px;padding-top:6px;z-index:1}
+.tab[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:3px;background:var(--paper)}
+@media(max-width:640px){.tabs{padding:14px 10px 0;gap:4px;overflow-x:auto}.tab{padding:8px 11px 7px;font-size:14px;flex:none}.tab small{display:none}}
+
+/* crest strip */
+.crests{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:1px solid var(--rule)}
+.crest{position:relative;background:none;border:0;border-right:1px solid var(--rule);padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px}
+.crest:last-child{border-right:0}
+.crest img{height:58px;width:auto;max-width:100%;object-fit:contain}
+.crest span{font-size:13px;font-weight:600;line-height:1.2;text-align:center}
+.crest .n{font-weight:400;color:var(--soft)}
+.crest:hover{background:var(--sky-lt)}
+.crest[aria-pressed=true]{background:var(--sky-lt)}
+.crest[aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--claret)}
+.striphint{margin:0;padding:7px 28px;font-size:13px;color:var(--soft);border-bottom:1px solid var(--rule)}
+@media(max-width:700px){.crests{grid-template-columns:repeat(3,minmax(0,1fr))}.crest:nth-child(3){border-right:0}.crest:nth-child(-n+3){border-bottom:1px solid var(--rule)}.crest img{height:46px}.striphint{padding:7px 16px}}
+
+/* message slip */
+.slip{display:flex;gap:12px;align-items:flex-start;margin:18px 28px 0;padding:12px 16px;background:#fff;border:1.5px dashed var(--claret)}
+.slip.err{border-color:#a3122f;background:#fff6f7}
+.slip p{margin:0;flex:1}
+.slip b{color:var(--claret)}
+.slip button{background:none;border:0;color:var(--soft);text-decoration:underline;min-height:40px;min-width:44px;font-size:14px}
+@media(max-width:640px){.slip{margin:14px 14px 0}}
+
+/* sections */
+.sec{padding:24px 28px 28px;border-bottom:1px solid var(--rule)}
+.sec h2{font-size:30px;color:var(--claret)}
+.lede{margin:6px 0 18px;color:var(--soft);max-width:68ch}
+@media(max-width:640px){.sec{padding:18px 14px 22px}.sec h2{font-size:26px}}
+
+/* printed-form fields */
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:16px}
+.fld{display:flex;flex-direction:column;gap:5px}
+.fld>label,.fld>.lbl,fieldset.fld>legend{font-size:13px;font-weight:600;color:var(--ink);padding:0;line-height:1.3}
+.fld .opt{font-weight:400;color:var(--soft)}
+.input,.select{height:46px;width:100%;padding:0 12px;border:1.5px solid var(--field);border-radius:0;background:#fff;font-size:16px;color:var(--ink);box-shadow:inset 0 -2px 0 var(--sky-md)}
+.input:focus,.select:focus{border-color:var(--claret);outline:3px solid var(--sky);outline-offset:0}
+.select{appearance:none;-webkit-appearance:none;padding-right:42px;cursor:pointer;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5' fill='none' stroke='%237e1230' stroke-width='2.2' stroke-linecap='square'/%3E%3C/svg%3E") no-repeat right 14px center}
+textarea.input{height:auto;min-height:92px;padding:10px 12px;resize:vertical}
+.bar .fld{min-width:10em}.bar .grow{flex:1;min-width:13em}
+.seg{display:flex;height:46px;border:1.5px solid var(--field)}
+.seg button{background:#fff;border:0;border-right:1.5px solid var(--field);padding:0 16px;font-size:15px;font-weight:500}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--claret);color:#fff}
+.choice{display:flex;flex-wrap:wrap;gap:8px;border:0;margin:0;padding:0}
+.choice label{display:flex;align-items:center;gap:9px;height:46px;padding:0 14px;border:1.5px solid var(--field);background:#fff;font-size:15px;cursor:pointer}
+.choice input,.check input,.lists input{width:20px;height:20px;accent-color:var(--claret);margin:0;flex:none}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer}
+.check input{margin-top:2px}
+.form{display:grid;gap:16px;max-width:600px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.row3{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.ferr{margin:0;color:#a3122f;font-weight:600;font-size:15px}
+@media(max-width:640px){.row2{grid-template-columns:1fr}.row3{grid-template-columns:minmax(0,.7fr) minmax(0,1fr)}.row3>.fld:last-child{grid-column:1/-1}.bar>.fld,.bar>.seg{width:100%}.seg button{flex:1}}
+
+/* buttons: claret stamp */
+.btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 20px;border:0;background:var(--claret);color:#fff;font-weight:600;font-size:15px;white-space:nowrap;box-shadow:inset 0 0 0 2px var(--claret),inset 0 0 0 3.5px rgba(255,255,255,.4)}
+.btn:hover{background:var(--claret-dk)}
+.btn.sm{height:36px;padding:0 13px;font-size:14px}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn.ghost:hover{background:var(--paper-dk)}
+.btn[disabled]{opacity:.55;cursor:wait}
+.ask{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap;white-space:nowrap;font-size:13px;font-weight:600;color:var(--claret)}
+</style>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Portal sections" hidden></nav>
+  <div id="strip" hidden>
+    <div class="crests" id="crests" role="group" aria-label="Filter by partner club"></div>
+    <p class="striphint">Tap a crest to show only that club. Tap it again to show every club.</p>
+  </div>
+  <div class="slip" id="slip" role="status" aria-live="polite" hidden><p id="slipText"></p><button type="button" id="slipX">Close</button></div>
+
+  <!-- sign in -->
+  <section id="vLogin" class="sec" hidden>
+    <h2>Sign in</h2>
+    <p class="lede">For partner club directors and Union directors. Use your email and the access code FVU sent you.</p>
+    <form id="loginForm" class="form" style="max-width:420px">
+      <div class="fld"><label for="lEmail">Email</label><input class="input" id="lEmail" type="email" autocomplete="email" required></div>
+      <div class="fld"><label for="lCode">Access code</label><input class="input" id="lCode" type="password" autocomplete="current-password" required></div>
+      <label class="check"><input type="checkbox" id="lKeep"> Keep me signed in on this device</label>
+      <div><button class="btn" type="submit" id="lBtn">Sign in</button></div>
+    </form>
+  </section>
+
+  <section id="vLoading" class="sec"><p class="lede" style="margin:0">Loading the portal.</p></section>
+
+<style>
+/* player sheet */
+table{width:100%;border-collapse:collapse}
+thead th{text-align:left;font-size:13px;font-weight:600;color:var(--claret);background:var(--sky-lt);padding:8px 10px;border-top:3px solid var(--claret);border-bottom:1px solid var(--sky-md);white-space:nowrap}
+tbody td{padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:middle}
+tr.pl:nth-of-type(4n+3){background:#fbf8f3}
+tr.pl.open{background:var(--sky-lt)}
+td.yr{font-family:var(--serif);font-size:21px;line-height:1;color:var(--claret);white-space:nowrap;width:4.6em}
+td.yr small{display:block;font-family:var(--sans);font-size:11px;color:var(--soft);margin-top:3px}
+.who{display:flex;align-items:center;gap:9px}.who img{width:26px;height:26px;object-fit:contain;flex:none}.who>div{min-width:0}
+.nm{font-weight:600;font-size:15px}.sub{display:block;font-size:13px;color:var(--soft);line-height:1.35}
+td.note{font-size:14px;color:var(--soft);max-width:0;width:32%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badges{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.badge{display:inline-block;padding:1px 6px;font-size:12px;font-weight:600;line-height:1.5;border:1.5px solid var(--claret);color:var(--claret);background:#fff;white-space:nowrap}
+.badge.dp{border-color:#3a77a0;color:#1f5577;background:var(--sky-lt)}
+.badge.none{border-color:var(--rule);color:var(--soft)}
+.badge.new{background:var(--claret);color:#fff}
+.badge.plain{border-color:transparent;background:none;color:var(--soft);font-weight:500;padding-left:2px}
+td.ct{white-space:nowrap;width:1%}
+.st{font-size:13px;font-weight:600;white-space:nowrap}
+.st.wait{color:var(--claret)}.st.hold{color:var(--warn)}.st.ok{color:var(--ok)}
+.more{background:none;border:0;width:40px;height:40px;display:grid;place-items:center}
+.chev{width:10px;height:10px;border-right:2.2px solid var(--claret);border-bottom:2.2px solid var(--claret);transform:translateY(-2px) rotate(45deg)}
+.more[aria-expanded=true] .chev{transform:translateY(2px) rotate(-135deg)}
+tr.det td{background:var(--sky-lt);padding:6px 16px 16px;border-bottom:2px solid var(--sky-md)}
+.dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 26px;font-size:14px}
+.dgrid b{display:block;font-size:12px;color:var(--soft);font-weight:600}
+.dwide{grid-column:1/-1}
+.lists{border:0;margin:2px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 22px}.lists label{display:flex;align-items:center;gap:9px;min-height:40px;font-size:14px;cursor:pointer}
+.empty{padding:20px 4px;color:var(--soft)}
+@media(max-width:760px){
+  thead{display:none}
+  tr.pl{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;column-gap:10px;row-gap:4px;border-bottom:1px solid var(--rule);padding:9px 4px}
+  tr.pl td{border:0;padding:0}
+  td.note{display:none}td.yr{width:auto;font-size:19px;grid-row:1/3;grid-column:1}
+  td.wh{grid-row:1;grid-column:2/4}td.mo{grid-row:1;grid-column:4}td.tg{grid-row:2;grid-column:2}td.ct{grid-row:2;grid-column:3/5;text-align:right}
+  tr.pl.asking td.ct:has(.ask),tr.pl.asking td.mo:has(.ask){grid-row:3;grid-column:2/5;text-align:left;margin-top:4px}tr.pl.asking td.yr{grid-row:1/4}
+  .who .nm,.who .sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  tr.det:not([hidden]){display:block}tr.det td{display:block}.dgrid{grid-template-columns:1fr 1fr}
+}
+</style>
+
+  <!-- Union: players -->
+  <section id="vPlayers" role="tabpanel" hidden>
+    <div class="sec">
+      <h2>On the portal</h2>
+      <p class="lede">Every player here was added by their club director. Reach out emails the club director and coach. You can contact the parents after <span class="wd">two days</span> unless the director flags a concern. Players on Regional select (RSL) or Discovery (DP) are already open for contact, coach copied.</p>
+      <div class="bar">
+        <div class="fld"><span class="lbl" id="gLbl">Players</span>
+          <div class="seg" role="group" aria-labelledby="gLbl" id="gSeg"><button type="button" data-g="B">Boys</button><button type="button" data-g="G">Girls</button><button type="button" data-g="">All</button></div></div>
+        <div class="fld"><label for="fAge">Age group</label><select class="select" id="fAge"></select></div>
+        <div class="fld"><label for="fList">Show</label><select class="select" id="fList">
+          <option value="">Everyone</option><option value="none">Unmarked</option><option value="rsl">Regional select</option><option value="dp">Discovery players</option><option value="both">On both lists</option><option value="new">Added this week</option></select></div>
+        <div class="fld grow"><label for="fQ">Search name or team</label><input class="input" id="fQ" type="search" autocomplete="off"></div>
+      </div>
+      <table>
+        <thead><tr><th>Born</th><th>Player</th><th>Club note</th><th>Tags</th><th>Contact</th><th><span class="sr">Details</span></th></tr></thead>
+        <tbody id="pRows"></tbody>
+      </table>
+    </div>
+    <div class="sec">
+      <h2>Spotted a player who is not listed?</h2>
+      <p class="lede">The club director gets an email to approve or decline. Nothing goes to the family until they approve. No name? Give the jersey number and the team or game, and the director fills in who it is.</p>
+      <form id="sugForm" class="form" novalidate>
+        <div class="row2">
+          <div class="fld"><label for="sClub">Club</label><select class="select" id="sClub" required></select></div>
+          <div class="fld"><label for="sG">Boys or girls</label><select class="select" id="sG"><option value="B">Boys</option><option value="G">Girls</option></select></div>
+        </div>
+        <div class="fld"><label for="sName">Player name <span class="opt">if you know it</span></label><input class="input" id="sName" autocomplete="off" maxlength="80"></div>
+        <div class="row3">
+          <div class="fld"><label for="sNum">Jersey number</label><input class="input" id="sNum" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+          <div class="fld"><label for="sPos">Position</label><input class="input" id="sPos" maxlength="40" placeholder="Left wing" autocomplete="off"></div>
+          <div class="fld"><label for="sYob">Birth year</label><select class="select" id="sYob"></select></div>
+        </div>
+        <div class="fld"><label for="sTeam">Team or game <span class="opt">if you know it</span></label><input class="input" id="sTeam" maxlength="80" placeholder="Boys Gold, or Saturday vs Bull Run" autocomplete="off"></div>
+        <div class="fld"><label for="sNote">Where you saw them, or what the parent said</label><input class="input" id="sNote" maxlength="300" required autocomplete="off"></div>
+        <p class="ferr" id="sErr" hidden></p>
+        <div><button class="btn" type="submit" id="sBtn">Send to club director</button></div>
+      </form>
+    </div>
+  </section>
+
+<style>
+/* league games */
+.day{display:block;font-family:var(--serif);font-size:23px;color:var(--claret);padding:16px 0 6px;border-bottom:3px solid var(--claret)}
+tr.gm td{padding:10px}
+td.tm{white-space:nowrap;font-weight:600;width:5.6em}
+.vs{font-size:14px}.vs b{font-weight:600}
+.map{display:block;margin-top:4px;padding:3px 0;color:var(--ink);text-decoration:none;font-size:13px;line-height:1.35}
+.map .vn{display:block;font-weight:600}.map .ad{display:block;color:var(--soft)}
+.map .om{display:inline-block;margin-top:2px;color:var(--claret);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.sched{font-size:13px;font-weight:600;display:inline-block;margin-top:4px}
+.pp{font-size:14px}.pp .badge{margin-left:4px}.pp .none{color:var(--soft)}
+@media(max-width:760px){tr.gm{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:3px;border-bottom:1px solid var(--rule);padding:9px 4px}tr.gm td{padding:0;border:0}td.tm{grid-row:1/4}td.vs,td.pp{grid-column:2}}
+</style>
+  <!-- Union: league games -->
+  <section id="vGames" role="tabpanel" hidden>
+    <div class="sec">
+      <h2>League games</h2>
+      <p class="lede">Regional League games for partner club teams, with any portal players on each roster. Use it to plan which games to watch.</p>
+      <div class="bar">
+        <div class="fld"><span class="lbl" id="g2Lbl">Players</span>
+          <div class="seg" role="group" aria-labelledby="g2Lbl" id="gSeg2"><button type="button" data-g="B">Boys</button><button type="button" data-g="G">Girls</button><button type="button" data-g="">All</button></div></div>
+        <div class="fld"><label for="wSel">Week</label><select class="select" id="wSel"></select></div>
+        <div class="fld"><label for="wAge">Age group</label><select class="select" id="wAge"></select></div>
+        <label class="check" style="align-self:flex-end;height:46px;align-items:center"><input type="checkbox" id="wOnly" checked> Only games with portal players</label>
+      </div>
+      <div id="gList"></div>
+    </div>
+  </section>
+
+  <!-- Club: my players -->
+  <section id="vMine" role="tabpanel" hidden>
+    <div class="sec">
+      <div class="bar" id="adminClubBar" hidden><div class="fld"><label for="adminClub">Working as club</label><select class="select" id="adminClub"></select></div></div>
+      <h2 id="mineTitle">Your players</h2>
+      <p class="lede">Requests from Union directors come to you by email, with the buttons in the email. This list shows where each of your players stands.</p>
+      <table>
+        <thead><tr><th>Born</th><th>Player</th><th>Tags</th><th>Where it stands</th><th><span class="sr">Remove</span></th></tr></thead>
+        <tbody id="mRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Club: add a player -->
+  <section id="vAdd" role="tabpanel" hidden>
+    <div class="sec">
+      <h2>Add a player</h2>
+      <p class="lede">One player at a time. Union directors see the player as soon as you send.</p>
+      <form id="addForm" class="form" novalidate>
+        <div class="fld"><label for="aName">Player name</label><input class="input" id="aName" maxlength="80" autocomplete="off" required></div>
+        <div class="fld"><label for="aTeam">Team</label><select class="select" id="aTeam" required></select></div>
+        <div class="row2">
+          <div class="fld"><label for="aPos">Position <span class="opt">optional</span></label><input class="input" id="aPos" maxlength="40" placeholder="Center back" autocomplete="off"></div>
+          <fieldset class="fld" style="border:0;margin:0;padding:0"><legend>Ready for</legend>
+            <div class="choice"><label><input type="radio" name="aReady" value="roster"> Roster look</label><label><input type="radio" name="aReady" value="training" checked> Training</label></div></fieldset>
+        </div>
+        <div class="fld"><label for="aNote">One line for the Union director <span class="opt">optional</span></label><input class="input" id="aNote" maxlength="140" placeholder="Left footed, reads the game early" autocomplete="off"></div>
+        <label class="check"><input type="checkbox" id="aOk"> The family agreed to share this with FVU staff.</label>
+        <p class="ferr" id="aErr" hidden></p>
+        <div><button class="btn" type="submit" id="aBtn">Add to the portal</button></div>
+      </form>
+    </div>
+  </section>
+
+<style>
+.agree{position:relative;overflow:hidden;background:var(--claret);color:#fff;padding:24px 28px 28px;display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:12px 32px}
+.agree h2{font-size:26px;color:var(--sky)}
+.agree ul{margin:0;padding:0;list-style:none;position:relative;z-index:1;max-width:62ch}
+.agree li{padding:9px 0;border-bottom:1px solid rgba(255,255,255,.22)}
+.agree li:last-child{border-bottom:0}
+@media(max-width:700px){.agree{grid-template-columns:1fr;padding:18px 16px 22px}}
+</style>
+  <footer class="agree">
+    <h2>The agreement</h2>
+    <ul>
+      <li>Union staff contact a partner club player only once that player is on this portal.</li>
+      <li>When a player or parent reaches out first, the Union director asks if they are on the portal and points them to their club.</li>
+      <li>No club holds it against a player for being listed or for asking.</li>
+      <li>Messages go to parents, with the club coach copied.</li>
+    </ul>
+  </footer>
+</main>
+</div>
+
+<script>
+{
+/* ---------- settings ---------- */
+const CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbxtr14vvSIdk_NyRKO50UhQ5f4uHDjgJAq19XBporNGHIDp7ptjw1oWtL5sMe5GaJBTAQ/exec' };
+const LOGOS = { bryc:'logos/bryc.webp', herndon:'logos/herndon.webp', lmvsc:'logos/lmvsc.webp', valor:'logos/valor.webp', viva:'logos/viva.webp', vys:'logos/vys.webp' };
+const STORE = 'fvuPartnerPortal';
+
+/* ---------- state ---------- */
+let session = null, D = null, view = '', g = '', clubFilter = '', adminClub = '';
+const openRows = new Set();
+let askReach = null, askRemove = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => { const d = new Date(); d.setHours(12,0,0,0); return d; };
+const fromIso = s => { if (!s) return null; const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d, 12); };
+const fmt = d => d ? d.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' }) : '';
+const seasonEnd = () => { const t = today(); return t.getMonth() >= 7 ? t.getFullYear() + 1 : t.getFullYear(); };
+const ageOf = y => { if (!y) return ''; const u = seasonEnd() - y; return u >= 18 ? 'U19' : 'U' + u; };
+const gw = x => x === 'G' ? 'girls' : 'boys';
+const isUnion = () => D && ['Union Boys','Union Girls','Admin'].includes(D.user.role);
+const isClub = () => D && ['Club Director','Admin'].includes(D.user.role);
+const clubById = id => (D.clubs.find(c => c.id === id) || { id, short:id, full:id });
+const logo = id => LOGOS[id] || '';
+
+/* ---------- api ---------- */
+async function api(action, payload = {}) {
+  const r = await fetch(CONFIG.API_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ action, auth: session, ...payload }) });
+  let j; try { j = await r.json(); } catch (e) { throw new Error('The portal did not answer. Try again in a minute.'); }
+  if (!j.ok) throw new Error(j.error || 'Something went wrong.');
+  return j.data;
+}
+function saveSession(keep) {
+  try { (keep ? localStorage : sessionStorage).setItem(STORE, JSON.stringify(session)); } catch (e) {}
+}
+function readSession() {
+  try { return JSON.parse(localStorage.getItem(STORE) || sessionStorage.getItem(STORE) || 'null'); } catch (e) { return null; }
+}
+function clearSession() { try { localStorage.removeItem(STORE); sessionStorage.removeItem(STORE); } catch (e) {} session = null; D = null; }
+
+/* ---------- messages ---------- */
+function slip(html, isErr) { $('slipText').innerHTML = html; $('slip').classList.toggle('err', !!isErr); $('slip').hidden = false; }
+function hideSlip() { $('slip').hidden = true; }
+$('slipX').onclick = hideSlip;
+async function busy(btn, fn) { const t = btn && btn.textContent; if (btn) { btn.disabled = true; btn.textContent = 'Working'; } try { return await fn(); } finally { if (btn) { btn.disabled = false; btn.textContent = t; } } }
+
+/* ---------- sign in ---------- */
+function showOnly(id) { ['vLogin','vLoading','vPlayers','vGames','vMine','vAdd'].forEach(v => $(v).hidden = v !== id); }
+function showLogin(msg) {
+  $('tabs').hidden = true; $('strip').hidden = true; $('whoami').hidden = true; showOnly('vLogin');
+  if (msg) slip(esc(msg), true); else hideSlip();
+}
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  session = { email: $('lEmail').value.trim(), code: $('lCode').value.trim() };
+  if (!session.email || !session.code) return slip('Enter your email and access code.', true);
+  await busy($('lBtn'), async () => {
+    try { await reload(); saveSession($('lKeep').checked); hideSlip(); $('lCode').value = ''; }
+    catch (err) { session = null; slip(esc(err.message), true); }
+  });
+};
+async function reload() {
+  D = await api('load');
+  if (!view) {
+    if (D.user.role === 'Union Boys') g = 'B'; else if (D.user.role === 'Union Girls') g = 'G';
+    view = isUnion() ? 'players' : 'mine';
+    if (D.user.role === 'Admin') adminClub = D.clubs[0] ? D.clubs[0].id : '';
+  }
+  setupForms(); render();
+}
+
+/* ---------- layout ---------- */
+function tabsFor() {
+  const t = [];
+  if (isUnion()) t.push(['players','Players','On the portal'], ['games','League games','Partner team schedules']);
+  if (isClub()) t.push(['mine', D.user.role === 'Admin' ? 'Club players' : 'Your players','Where each one stands'], ['add','Add a player','One short form']);
+  return t;
+}
+function render() {
+  const u = D.user;
+  $('whoami').hidden = false;
+  $('whoami').innerHTML = `<b>${esc(u.name)}</b><span>${esc(u.role === 'Club Director' ? clubById(u.club).full + ' director' : u.role === 'Admin' ? 'Portal admin' : u.role === 'Union Girls' ? 'Union girls director' : 'Union boys director')}</span><br><button type="button" class="linkbtn" id="signOut">Sign out</button>`;
+  $('signOut').onclick = () => { clearSession(); view = ''; showLogin(); };
+  const tabs = tabsFor();
+  $('tabs').hidden = false;
+  $('tabs').innerHTML = tabs.map(([k,l,s]) => `<button type="button" class="tab" role="tab" data-v="${k}" aria-selected="${view===k}">${l}<small>${s}</small></button>`).join('');
+  $('strip').hidden = !(view === 'players' || view === 'games');
+  renderCrests();
+  document.querySelectorAll('#gSeg button,#gSeg2 button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === g));
+  showOnly({ players:'vPlayers', games:'vGames', mine:'vMine', add:'vAdd' }[view]);
+  if (view === 'players') renderPlayers();
+  if (view === 'games') renderGames();
+  if (view === 'mine') renderMine();
+  if (view === 'add') renderAdd();
+}
+$('tabs').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; view = b.dataset.v; hideSlip(); render(); };
+function renderCrests() {
+  $('crests').innerHTML = D.clubs.map(c => {
+    const n = D.players.filter(p => p.club === c.id).length;
+    return `<button type="button" class="crest" data-c="${esc(c.id)}" aria-pressed="${clubFilter===c.id}">${logo(c.id)?`<img src="${logo(c.id)}" alt="">`:''}<span>${esc(c.short)} <span class="n">&middot; ${n}</span></span><span class="sr">${esc(c.full)}</span></button>`;
+  }).join('');
+}
+$('crests').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; clubFilter = clubFilter === b.dataset.c ? '' : b.dataset.c; render(); };
+function segClick(e) { const b = e.target.closest('button[data-g]'); if (!b) return; g = b.dataset.g; render(); }
+$('gSeg').onclick = segClick; $('gSeg2').onclick = segClick;
+
+/* ---------- Union: players ---------- */
+const listed = p => p.rsl || p.dp;
+function contactShort(p) {
+  if (askReach === p.id) return `<span class="ask">Email the club? <button type="button" class="btn sm" data-send="${esc(p.id)}">Send</button><button type="button" class="btn sm ghost" data-cancel="1">Cancel</button></span>`;
+  if (p.status === 'listed' && !listed(p)) return `<button type="button" class="btn sm" data-reach="${esc(p.id)}">Reach out</button>`;
+  if (p.status === 'open') return `<span class="st ok">Contact open</span>`;
+  if (p.status === 'waiting') return `<span class="st wait">Open ${fmt(fromIso(p.opensOn))}</span>`;
+  if (p.status === 'hold') return `<span class="st hold">Call club first</span>`;
+  return '';
+}
+function contactLong(p) {
+  const c = clubById(p.club).short;
+  if (listed(p)) return `On a Union list, so you can contact the parents directly. Copy Coach ${esc(p.coach || 'on the team')} on every message.`;
+  if (p.status === 'listed') return `Reach out emails the ${esc(c)} director and coach. You can contact the parents ${D.waitDays} days later unless the director flags a concern.`;
+  if (p.status === 'waiting') return `The club was emailed ${fmt(fromIso(p.requestedOn))}. You can contact the parents ${fmt(fromIso(p.opensOn))} unless the director flags a concern.`;
+  if (p.status === 'open') return `The club has cleared contact. Reach the parents and copy the coach.`;
+  if (p.status === 'hold') return `The ${esc(c)} director flagged a concern. Call them before contacting the family.`;
+  return '';
+}
+function tagsFor(p) {
+  return (p.isNew ? '<span class="badge new">New</span>' : '') +
+    (p.rsl ? '<span class="badge" title="Regional select">RSL</span>' : '') +
+    (p.dp ? '<span class="badge dp" title="Discovery player">DP</span>' : '') +
+    (listed(p) ? '' : '<span class="badge none">Unmarked</span>') +
+    `<span class="badge plain">${p.ready.indexOf('Roster') === 0 ? 'Roster look' : 'Training'}</span>`;
+}
+function renderPlayers() {
+  const q = $('fQ').value.trim().toLowerCase(), age = $('fAge').value, lst = $('fList').value;
+  const rows = D.players.filter(p =>
+    (!g || p.g === g) && (!clubFilter || p.club === clubFilter) && (!age || ageOf(p.yob) === age) &&
+    (!lst || (lst === 'none' ? !listed(p) : lst === 'both' ? (p.rsl && p.dp) : lst === 'new' ? p.isNew : !!p[lst])) &&
+    (!q || (p.name + ' ' + p.team).toLowerCase().includes(q))
+  ).sort((a, b) => b.yob - a.yob || a.name.split(' ').pop().localeCompare(b.name.split(' ').pop()));
+  $('pRows').innerHTML = rows.length ? rows.map(p => {
+    const c = clubById(p.club), op = openRows.has(p.id);
+    return `<tr class="pl${op ? ' open' : ''}${askReach === p.id ? ' asking' : ''}">
+      <td class="yr">${p.yob || ''}<small>${ageOf(p.yob)} ${gw(p.g)}</small></td>
+      <td class="wh"><div class="who">${logo(p.club) ? `<img src="${logo(p.club)}" alt="">` : ''}<div><span class="nm">${esc(p.name)}</span><span class="sub">${esc(c.short)} &middot; ${esc(p.team || 'Team not set')}</span></div></div></td>
+      <td class="note" title="${esc(p.note)}">${esc(p.note)}</td>
+      <td class="tg"><span class="badges">${tagsFor(p)}</span></td>
+      <td class="ct">${contactShort(p)}</td>
+      <td class="mo"><button type="button" class="more" data-more="${esc(p.id)}" aria-expanded="${op}" aria-controls="d-${esc(p.id)}" aria-label="Details for ${esc(p.name)}"><span class="chev" aria-hidden="true"></span></button></td></tr>
+    <tr class="det" id="d-${esc(p.id)}"${op ? '' : ' hidden'}><td colspan="6"><div class="dgrid">
+      <div><b>Position</b>${esc(p.pos || 'Not given')}</div>
+      <div><b>Team and coach</b>${esc(p.team || 'Not set')}${p.coach ? ', Coach ' + esc(p.coach) : ''}</div>
+      <div><b>Ready for</b>${esc(p.ready)}</div>
+      <div class="dwide"><b>Club note</b>${esc(p.note || 'None')}</div>
+      <div class="dwide"><b>Contact</b>${contactLong(p)}</div>
+      <div class="dwide"><b>Union lists</b><fieldset class="lists"><legend class="sr">Union lists for ${esc(p.name)}</legend>
+        <label><input type="checkbox" data-list="rsl" data-pid="${esc(p.id)}"${p.rsl ? ' checked' : ''}> Regional select (RSL)</label>
+        <label><input type="checkbox" data-list="dp" data-pid="${esc(p.id)}"${p.dp ? ' checked' : ''}> Discovery player (DP)</label></fieldset></div>
+    </div></td></tr>`;
+  }).join('') : `<tr><td class="empty" colspan="6">No players match. Try another age group, list or club.</td></tr>`;
+}
+$('pRows').onclick = async e => {
+  const m = e.target.closest('[data-more]');
+  if (m) { const id = m.dataset.more; openRows.has(id) ? openRows.delete(id) : openRows.add(id); return renderPlayers(); }
+  if (e.target.closest('[data-cancel]')) { askReach = null; return renderPlayers(); }
+  const r = e.target.closest('[data-reach]');
+  if (r) { askReach = r.dataset.reach; return renderPlayers(); }
+  const s = e.target.closest('[data-send]');
+  if (s) {
+    const p = D.players.find(x => x.id === s.dataset.send);
+    await busy(s, async () => {
+      try { await api('reachOut', { playerId: p.id }); askReach = null; await reload();
+        slip(`<b>Emailed the ${esc(clubById(p.club).short)} director${p.coach ? ' and Coach ' + esc(p.coach) : ''}.</b> You can contact the parents of ${esc(p.name)} in ${D.waitDays} days unless they flag a concern.`); }
+      catch (err) { slip(esc(err.message), true); }
+    });
+  }
+};
+$('pRows').onchange = async e => {
+  const cb = e.target.closest('[data-list]'); if (!cb) return;
+  const p = D.players.find(x => x.id === cb.dataset.pid), on = cb.checked, label = cb.dataset.list === 'rsl' ? 'Regional select' : 'Discovery';
+  cb.disabled = true;
+  try { await api('setList', { playerId: p.id, list: cb.dataset.list, on }); await reload();
+    slip(`<b>${esc(p.name)} ${on ? 'added to' : 'taken off'} ${label}.</b> The ${esc(clubById(p.club).short)} director was told by email.`); }
+  catch (err) { cb.checked = !on; cb.disabled = false; slip(esc(err.message), true); }
+};
+['fAge','fList'].forEach(id => $(id).onchange = renderPlayers);
+$('fQ').oninput = renderPlayers;
+
+$('sugForm').onsubmit = async e => {
+  e.preventDefault();
+  const v = { club: $('sClub').value, gender: $('sG').value, name: $('sName').value.trim(), number: $('sNum').value.trim(), position: $('sPos').value.trim(), birthYear: $('sYob').value, team: $('sTeam').value.trim(), note: $('sNote').value.trim() };
+  const err = !v.club ? 'Choose the club.' : (!v.name && !v.number) ? 'Add a name, or a jersey number with the team or game.' : (!v.name && !v.team) ? 'With only a number, add the team or the game you watched.' : !v.note ? 'Add where you saw the player, or what the parent said.' : '';
+  $('sErr').hidden = !err; $('sErr').textContent = err; if (err) return;
+  await busy($('sBtn'), async () => {
+    try { await api('suggest', v); e.target.reset(); setDefaults();
+      slip(`<b>Emailed the ${esc(clubById(v.club).short)} director.</b> Nothing goes to the family until they approve. You will get an email with their answer.`); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    catch (x) { $('sErr').hidden = false; $('sErr').textContent = x.message; }
+  });
+};
+
+/* ---------- Union: league games ---------- */
+function weekStart(offset) { const d = today(); const day = (d.getDay() + 6) % 7; d.setDate(d.getDate() - day + offset * 7); return d; }
+function renderGames() {
+  const w = +$('wSel').value || 0, age = $('wAge').value, only = $('wOnly').checked;
+  const from = weekStart(w), to = new Date(from); to.setDate(to.getDate() + 6);
+  const teams = Object.fromEntries(D.teams.map(t => [t.id, t]));
+  const list = D.games.map(gm => ({ ...gm, t: teams[gm.teamId], d: fromIso(gm.date) }))
+    .filter(gm => gm.t && gm.d >= new Date(from.getFullYear(), from.getMonth(), from.getDate()) && gm.d <= new Date(to.getFullYear(), to.getMonth(), to.getDate(), 23))
+    .map(gm => ({ ...gm, pp: D.players.filter(p => p.teamId === gm.teamId) }))
+    .filter(gm => (!g || gm.t.g === g) && (!clubFilter || gm.t.club === clubFilter) && (!age || ageOf(gm.t.yob) === age) && (!only || gm.pp.length))
+    .sort((a, b) => a.d - b.d || timeVal(a.time) - timeVal(b.time));
+  if (!list.length) { $('gList').innerHTML = '<p class="empty">No games match. Try another week, or turn off "Only games with portal players".</p>'; return; }
+  const days = [...new Set(list.map(x => x.date))];
+  $('gList').innerHTML = days.map(day => `<span class="day">${fmt(fromIso(day))}</span><table><tbody>${list.filter(x => x.date === day).map(gm => {
+    const c = clubById(gm.t.club), place = gm.address || gm.field;
+    const map = place ? `<a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(place)}" target="_blank" rel="noopener"><span class="vn">${esc(gm.field || 'Field')}${gm.fieldNo ? ', ' + esc(gm.fieldNo) : ''}</span>${gm.address ? `<span class="ad">${esc(gm.address)}</span>` : ''}<span class="om">Open map</span></a>` : '<span class="sub">Field not set</span>';
+    return `<tr class="gm"><td class="tm">${esc(gm.time)}</td>
+      <td class="wh"><div class="who">${logo(gm.t.club) ? `<img src="${logo(gm.t.club)}" alt="">` : ''}<div><span class="nm">${esc(c.short)} ${esc(gm.t.name)}</span><span class="sub">${gm.t.yob} ${ageOf(gm.t.yob)} ${gw(gm.t.g)}</span>${gm.t.schedule ? `<a class="sched" href="${esc(gm.t.schedule)}" target="_blank" rel="noopener">League schedule</a>` : ''}</div></div></td>
+      <td class="vs">${gm.home ? 'Home vs' : 'Away at'} <b>${esc(gm.opp)}</b>${map}</td>
+      <td class="pp">${gm.pp.length ? gm.pp.map(p => esc(p.name) + (p.rsl ? '<span class="badge">RSL</span>' : '') + (p.dp ? '<span class="badge dp">DP</span>' : '')).join(', ') : '<span class="none">No portal players</span>'}</td></tr>`;
+  }).join('')}</tbody></table>`).join('');
+}
+function timeVal(t) { const m = String(t).match(/(\d+):(\d+)\s*(AM|PM)?/i); if (!m) return 9999; let h = +m[1] % 12; if ((m[3] || '').toUpperCase() === 'PM') h += 12; return h * 60 + +m[2]; }
+['wSel','wAge','wOnly'].forEach(id => $(id).onchange = renderGames);
+
+/* ---------- Club: players and add ---------- */
+const myClubId = () => D.user.role === 'Admin' ? adminClub : D.user.club;
+function mineStatus(p) {
+  if (listed(p)) return `<span class="st ok">On a Union list. Contact open, coach copied.</span>`;
+  if (p.status === 'listed') return `<span class="st">On the portal</span>`;
+  if (p.status === 'waiting') return `<span class="st wait">Union asked to reach out ${fmt(fromIso(p.requestedOn))}. Contact opens ${fmt(fromIso(p.opensOn))}.</span>`;
+  if (p.status === 'open') return `<span class="st ok">Union cleared to contact the family</span>`;
+  if (p.status === 'hold') return `<span class="st hold">On hold. You flagged a concern.</span>`;
+  return '';
+}
+function renderMine() {
+  const cid = myClubId(), c = clubById(cid);
+  $('adminClubBar').hidden = D.user.role !== 'Admin';
+  $('mineTitle').textContent = (D.user.role === 'Admin' ? c.short + ' players' : 'Your players');
+  const rows = D.players.filter(p => p.club === cid).sort((a, b) => b.yob - a.yob || a.name.localeCompare(b.name));
+  $('mRows').innerHTML = rows.length ? rows.map(p => `<tr class="pl${askRemove === p.id ? ' asking' : ''}">
+    <td class="yr">${p.yob || ''}<small>${ageOf(p.yob)} ${gw(p.g)}</small></td>
+    <td class="wh"><div class="who"><div><span class="nm">${esc(p.name)}</span><span class="sub">${esc(p.team || 'Team not set')}${p.pos ? ' &middot; ' + esc(p.pos) : ''}</span></div></div></td>
+    <td class="tg"><span class="badges">${tagsFor(p)}</span></td>
+    <td class="ct" style="white-space:normal">${mineStatus(p)}</td>
+    <td class="mo">${askRemove === p.id ? `<span class="ask">Remove? <button type="button" class="btn sm" data-rm-yes="${esc(p.id)}">Yes</button><button type="button" class="btn sm ghost" data-rm-no="1">No</button></span>` : `<button type="button" class="btn sm ghost" data-rm="${esc(p.id)}">Remove</button>`}</td></tr>`).join('')
+    : `<tr><td class="empty" colspan="5">No players yet. Use Add a player to put your first one on the portal.</td></tr>`;
+}
+$('mRows').onclick = async e => {
+  const a = e.target.closest('[data-rm]'), y = e.target.closest('[data-rm-yes]');
+  if (e.target.closest('[data-rm-no]')) { askRemove = null; return renderMine(); }
+  if (a) { askRemove = a.dataset.rm; return renderMine(); }
+  if (y) { const p = D.players.find(x => x.id === y.dataset.rmYes);
+    await busy(y, async () => { try { await api('removePlayer', { playerId: p.id }); askRemove = null; await reload(); slip(`<b>Removed ${esc(p.name)}.</b> Union directors no longer see this player.`); } catch (x) { slip(esc(x.message), true); } }); }
+};
+$('adminClub').onchange = e => { adminClub = e.target.value; render(); };
+function renderAdd() {
+  const cid = myClubId();
+  const teams = D.teams.filter(t => t.club === cid).sort((a, b) => b.yob - a.yob || a.name.localeCompare(b.name));
+  const cur = $('aTeam').value;
+  $('aTeam').innerHTML = '<option value="">Choose a team</option>' + teams.map(t => `<option value="${esc(t.id)}">${esc(t.name)} (${t.yob} ${gw(t.g)})</option>`).join('');
+  if (cur) $('aTeam').value = cur;
+  if (!teams.length) { $('aErr').hidden = false; $('aErr').textContent = 'No teams are set up for your club yet. Ask the portal admin to add them.'; }
+}
+$('addForm').onsubmit = async e => {
+  e.preventDefault();
+  const v = { name: $('aName').value.trim(), teamId: $('aTeam').value, position: $('aPos').value.trim(), note: $('aNote').value.trim(),
+    ready: (document.querySelector('input[name=aReady]:checked') || {}).value || 'training', consent: $('aOk').checked, club: myClubId() };
+  const err = !v.name ? 'Add the player name.' : !v.teamId ? 'Choose the team.' : !v.consent ? 'Confirm the family agreed to share this with FVU staff.' : '';
+  $('aErr').hidden = !err; $('aErr').textContent = err; if (err) return;
+  await busy($('aBtn'), async () => {
+    try { await api('addPlayer', v); e.target.reset(); await reload(); slip(`<b>${esc(v.name)} is on the portal.</b> Union directors can see this player now.`); }
+    catch (x) { $('aErr').hidden = false; $('aErr').textContent = x.message; }
+  });
+};
+
+/* ---------- form options ---------- */
+function setDefaults() { $('sG').value = g === 'G' ? 'G' : 'B'; }
+function setupForms() {
+  const ages = ['U13','U14','U15','U16','U17','U19'];
+  const ageOpts = '<option value="">All ages</option>' + ages.map(a => `<option>${a}</option>`).join('');
+  if (!$('fAge').options.length) { $('fAge').innerHTML = ageOpts; $('wAge').innerHTML = ageOpts; }
+  const Y = seasonEnd();
+  $('sYob').innerHTML = '<option value="">Not sure</option>' + Array.from({ length: 7 }, (_, i) => Y - 13 - i).map(y => `<option value="${y}">${y} (${ageOf(y)})</option>`).join('');
+  $('sClub').innerHTML = '<option value="">Choose the club</option>' + D.clubs.map(c => `<option value="${esc(c.id)}">${esc(c.full)}</option>`).join('');
+  $('adminClub').innerHTML = D.clubs.map(c => `<option value="${esc(c.id)}"${c.id === adminClub ? ' selected' : ''}>${esc(c.full)}</option>`).join('');
+  if (!$('wSel').options.length) $('wSel').innerHTML = [0,1,2].map(w => { const a = weekStart(w), b = new Date(a); b.setDate(b.getDate() + 6);
+    return `<option value="${w}">${['This week','Next week','In two weeks'][w]}, ${a.toLocaleDateString('en-US',{month:'short',day:'numeric'})} to ${b.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</option>`; }).join('');
+  document.querySelectorAll('.wd').forEach(s => s.textContent = D.waitDays === 1 ? 'one day' : D.waitDays + ' days');
+  setDefaults();
+}
+
+/* ---------- start ---------- */
+(async () => {
+  if (CONFIG.API_URL.indexOf('http') !== 0) { showLogin('The portal is not connected yet. Paste the Apps Script web app URL into CONFIG at the bottom of this file.'); return; }
+  session = readSession();
+  if (!session) return showLogin();
+  try { await reload(); } catch (err) { clearSession(); showLogin(err.message); }
+})();
+}
+</script>
+</body>
+</html>
