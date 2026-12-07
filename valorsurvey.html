@@ -159,6 +159,8 @@
   .resend summary::-webkit-details-marker{display:none}
   .resend-row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:10px}
   .resend-row input{flex:1 1 240px}
+  .team-fixed{margin:0;padding:16px 18px;background:var(--warm);border-left:6px solid var(--gold);color:var(--muted);font-size:15.5px}
+  .team-fixed strong{display:block;color:var(--ink,#111);font-size:19px;margin-bottom:4px}
   .recap{margin-top:8px;padding:18px 20px;background:var(--warm);border-left:6px solid var(--gold)}
   .recap p{margin:0}
   .recap .link{margin-top:8px;text-align:left;display:inline-block}
@@ -235,7 +237,7 @@
         <p class="intro" style="margin-top:4px" id="codeLead">Every parent and guardian on a PlayMetrics account receives their own survey link and code by email. Here is what it does:</p>
         <ul class="why">
           <li><span><strong>It confirms you are a current Valor family.</strong>Only codes the club sent can open the survey, so every response comes from a Valor parent.</span></li>
-          <li><span><strong>It counts your players.</strong>You can complete one survey for each player linked to your email, and no response gets counted twice.</span></li>
+          <li><span><strong>It knows your player's team.</strong>Your code is linked to the teams on your PlayMetrics account, so there is nothing to fill in, and each player gets one survey.</span></li>
           <li><span><strong>Each parent can take part.</strong>If two parents or guardians are on your PlayMetrics account, each of you receives a separate link.</span></li>
           <li><span><strong>No one can answer in your name.</strong>Your code only exists in your inbox, so please do not forward it.</span></li>
         </ul>
@@ -269,7 +271,7 @@
           <label class="mode">
             <input type="radio" name="mode" value="anon">
             <span class="mode-head"><span class="mode-title">Keep my answers anonymous</span><span class="mark"></span></span>
-            <span class="mode-text">Your answers are saved with no name and no email. No one at the club, including staff and the board, can connect them back to you. Your code is only used to confirm you are a Valor family and to count your players.</span>
+            <span class="mode-text">Your answers are saved with no name and no email. We do keep your player's team with each survey, because feedback only helps when we know which team it is about. Staff see the team, never who wrote it.</span>
           </label>
         </div>
         <div class="name-field" id="nameField" hidden>
@@ -318,14 +320,11 @@ const FEES = [
   {group:'Development and support', items:['HUDL camera access','College ID and support program','Nutritional guidance','Player development programs','Coaching education','Financial assistance program']},
   {group:'Running the club', items:['Coach compensation','Background checks','Staff support','Marketing','Valor office and media room','Club insurance']}
 ];
-const AGE_GROUPS = ['U9 (born Aug 1, 2017 to Jul 31, 2018)','U10 (born Aug 1, 2016 to Jul 31, 2017)','U11 (born Aug 1, 2015 to Jul 31, 2016)','U12 (born Aug 1, 2014 to Jul 31, 2015)','U13 (born Aug 1, 2013 to Jul 31, 2014)','U14 (born Aug 1, 2012 to Jul 31, 2013)','U15 (born Aug 1, 2011 to Jul 31, 2012)','U16 (born Aug 1, 2010 to Jul 31, 2011)','U17 (born Aug 1, 2009 to Jul 31, 2010)','U18 (born Aug 1, 2008 to Jul 31, 2009)','U7 or U8 (Valor Rising or Valor Futures)'];
 
 const STEPS = [
   { title:'Your player', intro:'If you have more than one player at Valor, answer for one player now. You can start a survey for your next player at the end.', q:[
-    {id:'gender', type:'choice', label:"Player's gender", options:['Boy','Girl'], two:true, required:true},
-    {id:'age_group', type:'select', label:"Player's age group", help:'2026-27 age groups follow the school year, August 1 to July 31.', options:AGE_GROUPS, required:true},
-    {id:'team_level', type:'choice', label:"Player's team level", options:['ECNL-RL','Pre-ECNL','Gold','White','Black','Valor Academy'], two:true, required:true},
-    {id:'position', type:'choice', label:"Player's primary position", options:['Field Player','Goalkeeper'], two:true, required:true},
+    {id:'team', type:'team', label:'Which player is this survey for?', required:true},
+    {id:'position', type:'choice', label:"Player's primary position", options:['Field Player','Goalkeeper'], two:true},
     {id:'tenure', type:'choice', label:'Which best describes your tenure with Valor?', options:[NEW_FAMILY,'We are a returning Valor family.'], required:true},
     {id:'new_from', type:'choice', label:'If you are new to Valor, which best describes your situation?', options:['We moved to Valor from another Travel Soccer program.','We moved to Valor from Recreational Soccer.','We are new to organized Soccer.'], required:true, show:{id:'tenure', eq:NEW_FAMILY}},
     {id:'found_via', type:'choice', label:'How did you initially find out about Virginia Valor FC?', options:['Recommendation from friend or colleague','Playing against Valor teams','Camp or Clinic','Internet search','Social Media','Other (please specify)'], required:true, show:{id:'tenure', eq:NEW_FAMILY}},
@@ -347,7 +346,7 @@ const STEPS = [
     Object.assign({id:'director_comm', type:'scale', label:"How would you rate the quality of Valor's director-level communication with your family?", required:true}, COMM)
   ]},
   { title:'Training and games', q:[
-    {id:'facilities', type:'scale', label:'How do you rate the training facilities at Virginia Valor FC?', required:true, min:1, max:5, low:'Poor', high:'Excellent'},
+    {id:'facilities', type:'scale', label:'How do you rate the training facilities at Virginia Valor FC?', help:'Most of the fields Valor trains and plays on are owned and maintained by the county, not the club. We share what families tell us here with the county staff who manage them, so specific details about field conditions, lighting or other issues help us push for improvements on your behalf.', required:true, min:1, max:5, low:'Poor', high:'Excellent'},
     {id:'facilities_why', type:'text', label:'Please provide detail supporting your answer about Valor training facilities.'},
     {id:'train_compete', type:'scale', label:'How do you rate the overall competitive environment of training at Valor?', required:true, min:1, max:5, low:'Low', high:'High'},
     {id:'games_compete', type:'scale', label:'How do you rate the overall competitive environment of league games at Valor?', required:true, min:1, max:5, low:'Low', high:'High'},
@@ -385,12 +384,13 @@ const Q_BY_ID = Object.fromEntries(ALL_Q.map(q => [q.id, q]));
 const form = $('#survey');
 const vform = $('#verifyForm');
 
-const state = { code:'', masked:'', named:null, name:'', remaining:0, total:0, done:0, step:0 };
+const state = { code:'', masked:'', named:null, name:'', remaining:0, total:0, done:0, step:0, teams:[] };
 
 /* ===== Render ===== */
 function optLabel(q){ return q.required || q.type === 'rank' ? '' : '<span class="opt">Optional</span>'; }
 
 function renderQ(q){
+  if (q.type === 'team') return '<fieldset class="q" data-q="team" id="teamQ"></fieldset>';
   const show = q.show ? ' data-show="1"' : '';
   const help = q.help ? `<p class="help" id="${q.id}-help">${esc(q.help)}</p>` : '';
   const err = `<p class="err" id="${q.id}-err" role="alert" hidden></p>`;
@@ -440,13 +440,31 @@ function renderForm(){
   $('#ticks').style.gridTemplateColumns = `repeat(${STEPS.length}, 1fr)`;
 }
 
+// The team comes from the roster through the parent's code. One team: shown, not asked.
+// More than one: the parent picks from their own teams only.
+function renderTeam(){
+  const box = $('#teamQ');
+  if (!box) return;
+  const teams = state.teams || [];
+  const err = '<p class="err" id="team-err" role="alert" hidden></p>';
+  if (teams.length <= 1){
+    box.innerHTML = `<legend>Your player's team</legend>
+      <p class="team-fixed"><strong>${esc(teams[0] || '')}</strong>From your PlayMetrics account. It is saved with this survey whether or not you include your email.</p>
+      <input type="hidden" name="team" value="${esc(teams[0] || '')}">${err}`;
+  } else {
+    box.innerHTML = `<legend>Which player is this survey for?</legend>
+      <p class="help">These are the teams on your PlayMetrics account. The team is saved with this survey whether or not you include your email.</p>
+      <div class="bars">${teams.map(t => `<label class="bar"><input type="radio" name="team" value="${esc(t)}"><span>${esc(t)}</span></label>`).join('')}</div>${err}`;
+  }
+}
+
 function renderRecap(){
   const r = $('#recap');
   if (!r) return;
   r.innerHTML = state.named
     ? `<p><strong>Your answers will include your email${state.name ? ' and name' : ''}</strong> (${esc(state.masked)}), so we can follow up with you.</p>
        <button type="button" class="link" data-toggle-mode>Keep my answers anonymous instead</button>`
-    : `<p><strong>Your answers will be saved anonymously.</strong> No name or email will be attached.</p>
+    : `<p><strong>Your answers will be saved anonymously.</strong> No name or email will be attached. Your player's team (${esc(val('team'))}) is included.</p>
        <button type="button" class="link" data-toggle-mode>Include my email instead</button>`;
 }
 
@@ -498,6 +516,7 @@ function validateStep(i){
 function collectAnswers(){
   const out = {};
   ALL_Q.forEach(q => {
+    if (q.type === 'team') return;
     if (q.type === 'rank') q.items.forEach(it => { out[it.id] = val(it.id); });
     else out[q.id] = isVisible(q) ? val(q.id) : '';
   });
@@ -520,16 +539,21 @@ function showStep(i){
 }
 
 /* ===== Server calls ===== */
-let previewLeft = 2;
+let previewTeams = ['2014 Girls ECNL-RL', '2017 Boys Gold'];
 async function api(payload){
   if (PREVIEW){
     await sleep(450);
     if (payload.action === 'start'){
       if (normCode(payload.code).length !== 8) return {ok:false, error:'bad_code'};
-      return previewLeft > 0 ? {ok:true, remaining:previewLeft, email:'d***@virginiavalorfc.org'} : {ok:false, error:'used_up'};
+      return previewTeams.length ? {ok:true, remaining:previewTeams.length, teams:previewTeams.slice(), email:'d***@virginiavalorfc.org'} : {ok:false, error:'used_up'};
     }
     if (payload.action === 'resend') return {ok:true};
-    if (payload.action === 'submit'){ previewLeft = Math.max(0, previewLeft - 1); return {ok:true, remaining:previewLeft}; }
+    if (payload.action === 'submit'){
+      const t = previewTeams.length === 1 ? previewTeams[0] : payload.team;
+      if (previewTeams.indexOf(t) < 0) return {ok:false, error:'pick_team', teams:previewTeams.slice()};
+      previewTeams.splice(previewTeams.indexOf(t), 1);
+      return {ok:true, remaining:previewTeams.length, teams:previewTeams.slice()};
+    }
   }
   const res = await fetch(CONFIG.SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload)});
   return res.json();
@@ -542,6 +566,7 @@ const MESSAGES = {
   closed:'This survey is now closed.',
   busy:'The survey is busy right now. Please try again in a moment.',
   invalid:'Some answers could not be saved. Please go back and check each section.',
+  pick_team:'Please go back to the first section and choose which player this survey is for.',
   network:'We could not connect to the survey. Please check your connection and try again.'
 };
 
@@ -602,7 +627,8 @@ vform.addEventListener('submit', async e => {
   const r = await safeApi({action:'start', code, website:$('#website').value});
   btn.disabled = false; btn.textContent = 'Start survey';
   if (r.ok){
-    Object.assign(state, {code, masked:r.email || '', named: mode === 'named', name: $('#rname').value.trim(), remaining:r.remaining, total:r.remaining, done:0});
+    Object.assign(state, {code, masked:r.email || '', named: mode === 'named', name: $('#rname').value.trim(), remaining:r.remaining, total:r.remaining, done:0, teams:r.teams || []});
+    renderTeam();
     showStep(0);
   } else {
     codeErr.textContent = MESSAGES[r.error] || MESSAGES.network; codeErr.hidden = false;
@@ -635,25 +661,28 @@ async function submitSurvey(next, errNode){
   errNode.hidden = true;
   next.disabled = true; next.textContent = 'Submitting';
   const answers = collectAnswers();
-  const r = await safeApi({action:'submit', code:state.code, named:state.named, name:state.named ? state.name : '', answers, website:$('#website').value});
+  const team = val('team');
+  const r = await safeApi({action:'submit', code:state.code, named:state.named, name:state.named ? state.name : '', team, answers, website:$('#website').value});
   next.disabled = false; next.textContent = 'Submit survey';
-  if (r.ok){ state.done++; state.remaining = r.remaining; showDone(answers); return; }
+  if (r.ok){ state.done++; state.remaining = r.remaining; state.teams = r.teams || []; showDone(answers, team); return; }
+  if (r.error === 'pick_team' && r.teams){ state.teams = r.teams; renderTeam(); }
   errNode.textContent = MESSAGES[r.error] || MESSAGES.network; errNode.hidden = false;
 }
 
-function showDone(answers){
+function showDone(answers, team){
   form.hidden = true; $('#progress').hidden = true; $('#donePanel').hidden = false;
   const left = state.remaining;
   $('#doneText').textContent = (left > 0
     ? `Your survey has been submitted. You have ${left} more ${left === 1 ? 'player' : 'players'} to complete a survey for.`
     : (state.total > 1 ? 'Your surveys have been submitted. That covers every player linked to your code.' : 'Your survey has been submitted.')
        + ' If another parent or guardian is on your PlayMetrics account, they received their own link and are welcome to take the survey too.')
-    + (state.named ? ' Because you included your email, someone from the club may reach out about your answers.' : ' Your answers were saved anonymously.');
+    + (state.named ? ' Because you included your email, someone from the club may reach out about your answers.' : ' Your answers were saved with your player\'s team and without your name or email.');
   $('#nextWrap').hidden = left <= 0;
   if (PREVIEW){
     const row = Object.assign({
       date:new Date().toISOString().slice(0,10), season:'2026-27',
       response_type: state.named ? 'Named' : 'Anonymous',
+      team: team,
       respondent_email: state.named ? '(email tied to the code)' : '',
       respondent_name: state.named ? state.name : ''
     }, answers);
@@ -665,6 +694,7 @@ function showDone(answers){
 
 $('#nextSurvey').addEventListener('click', () => {
   form.reset();
+  renderTeam();
   ALL_Q.forEach(q => setErr(q.id, ''));
   updateVisibility();
   showStep(0);
