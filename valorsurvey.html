@@ -325,6 +325,15 @@ const FEES = [
   {group:'Running the club', items:['Coach compensation','Background checks','Staff support','Marketing','Valor office and media room','Club insurance']}
 ];
 
+const RANK_Q = {id:'rank', family:true, type:'rank', label:'Please rank the following criteria for selecting a soccer program in order of importance.', help:'1 is most important. Please do not use the same number twice. Choose N/A for anything that does not apply.', items:[
+      {id:'rank_proximity', label:'Proximity to home'},
+      {id:'rank_coaching', label:'Quality of coaching'},
+      {id:'rank_facilities', label:'Quality of facilities'},
+      {id:'rank_cost', label:'Cost'},
+      {id:'rank_competition', label:'Level of competition'},
+      {id:'rank_friends', label:'Opportunity to play with friends and/or family'}
+    ]};
+
 const STEPS = [
   { title:'Your player', intro:'If you have more than one player at Valor, answer for one player now. You can start a survey for your next player at the end.', q:[
     {id:'team', type:'team', label:'Which player is this survey for?', required:true},
@@ -361,18 +370,10 @@ const STEPS = [
   { title:'Cost and value', q:[
     {id:'cost', family:true, type:'choice', label:'How do you rate the overall cost of participation at Virginia Valor FC?', options:['High','Moderate','Low'], required:true},
     {id:'value', family:true, type:'choice', label:'How do you rate the overall value of participation at Virginia Valor FC?', options:['High','Moderate','Low'], required:true},
-    {id:'fees_top', family:true, type:'multi', max:3, label:'Your annual fees cover everything listed here. Which matter most to your family?', help:'Choose up to three, or skip this question. A few items, such as winter indoor programming, apply only to certain age groups.', groups:FEES},
-    {id:'fees_value', family:true, type:'choice', label:'Do you find value in the fact that your annual Valor fees cover the items listed above?', options:['Yes','No'], two:true, required:true}
+    {id:'fees_value', family:true, type:'choice', label:'Do you find value in what your annual Valor fees cover?', options:['Yes','No'], two:true, required:true},
+    RANK_Q
   ]},
-  { title:'Priorities', q:[
-    {id:'rank', family:true, type:'rank', label:'Please rank the following criteria for selecting a soccer program in order of importance.', help:'1 is most important. Please do not use the same number twice. Choose N/A for anything that does not apply.', items:[
-      {id:'rank_proximity', label:'Proximity to home'},
-      {id:'rank_coaching', label:'Quality of coaching'},
-      {id:'rank_facilities', label:'Quality of facilities'},
-      {id:'rank_cost', label:'Cost'},
-      {id:'rank_competition', label:'Level of competition'},
-      {id:'rank_friends', label:'Opportunity to play with friends and/or family'}
-    ]},
+  { title:'Looking ahead', q:[
     {id:'intl_trip', family:true, type:'choice', label:'Are you interested in an international trip with your team or age group?', options:['Yes','No'], two:true, required:true},
     {id:'intl_type', family:true, type:'choice', label:'If an international team trip is of interest, would you prefer to play tournaments or friendlies?', options:['Tournament','Friendly'], two:true, required:true, show:{id:'intl_trip', eq:'Yes'}}
   ]},
