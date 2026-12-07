@@ -110,6 +110,10 @@
   /* Answer bars */
   .bars{display:grid;grid-template-columns:1fr;gap:8px}
   .bars.two{grid-template-columns:1fr 1fr}
+  .bars.compact{grid-template-columns:1fr 1fr;gap:6px}
+  .bars.compact .bar{min-height:42px;padding:8px 12px;font-size:15.5px;line-height:1.3}
+  .multi-group{margin:16px 0 8px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+  @media (max-width:520px){.bars.compact{grid-template-columns:1fr}}
   .bar{position:relative;display:flex;align-items:center;gap:12px;min-height:50px;padding:11px 14px;border:1.5px solid #cfc7b3;cursor:pointer;overflow:hidden;transition:border-color .15s,color .2s}
   .bar input{position:absolute;opacity:0;width:1px;height:1px}
   .bar::before{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .22s ease;z-index:0}
@@ -326,24 +330,26 @@ const STEPS = [
     {id:'team', type:'team', label:'Which player is this survey for?', required:true},
     {id:'position', type:'choice', label:"Player's primary position", options:['Field Player','Goalkeeper'], two:true},
     {id:'tenure', type:'choice', label:'Which best describes your tenure with Valor?', options:[NEW_FAMILY,'We are a returning Valor family.'], required:true},
-    {id:'new_from', type:'choice', label:'If you are new to Valor, which best describes your situation?', options:['We moved to Valor from another Travel Soccer program.','We moved to Valor from Recreational Soccer.','We are new to organized Soccer.'], required:true, show:{id:'tenure', eq:NEW_FAMILY}},
-    {id:'found_via', type:'choice', label:'How did you initially find out about Virginia Valor FC?', options:['Recommendation from friend or colleague','Playing against Valor teams','Camp or Clinic','Internet search','Social Media','Other (please specify)'], required:true, show:{id:'tenure', eq:NEW_FAMILY}},
-    {id:'found_other', type:'shorttext', label:'Where did you hear about us?', required:true, show:{id:'found_via', eq:'Other (please specify)'}},
-    {id:'family_players', type:'choice', label:'How many players in your immediate family do you have playing at Virginia Valor FC?', options:['1','2','3','4','5'], two:true, required:true}
+    {id:'new_from', family:true, type:'choice', label:'If you are new to Valor, which best describes your situation?', options:['We moved to Valor from another Travel Soccer program.','We moved to Valor from Recreational Soccer.','We are new to organized Soccer.'], required:true, show:{id:'tenure', eq:NEW_FAMILY}},
+    {id:'found_via', family:true, type:'choice', label:'How did you initially find out about Virginia Valor FC?', options:['Recommendation from friend or colleague','Playing against Valor teams','Camp or Clinic','Internet search','Social Media','Other (please specify)'], required:true, show:{id:'tenure', eq:NEW_FAMILY}},
+    {id:'found_other', family:true, type:'shorttext', label:'Where did you hear about us?', required:true, show:{id:'found_via', eq:'Other (please specify)'}},
+    {id:'family_players', family:true, type:'choice', label:'How many players in your immediate family do you have playing at Virginia Valor FC?', options:['1','2','3','4','5'], two:true, required:true}
   ]},
   { title:'Overall', q:[
-    Object.assign({id:'recommend', type:'scale', label:'How likely are you to recommend Virginia Valor FC to others?', required:true}, LIKELY),
-    Object.assign({id:'return_next', type:'scale', label:'How likely are you to return to Virginia Valor FC next year?', required:true}, LIKELY, {low:'Will Not Return', high:'Highly Likely to Return'})
+    Object.assign({id:'recommend', family:true, type:'scale', label:'How likely are you to recommend Virginia Valor FC to others?', required:true}, LIKELY),
+    Object.assign({id:'return_next', type:'scale', label:'How likely are you to return to Virginia Valor FC next year?', required:true}, LIKELY, {low:'Will Not Return', high:'Highly Likely to Return'}),
+    {id:'return_better', type:'text', label:'Is there anything that would make next season a better fit for your family?', show:{id:'return_next', lte:6}}
   ]},
-  { title:'Coaching', q:[
+  { title:'Coaching', intro:'Think about the season as a whole: how your player is developing, how training is run, and how the coach communicates.', q:[
     {id:'coach_quality', type:'scale', label:'How do you rate the overall quality of coaching your player receives from their coach at Valor?', required:true, min:1, max:5, low:'Poor', high:'Very Strong'},
     {id:'coach_quality_why', type:'text', label:"Please provide detail on your rating of the quality of your team's coach at Valor."},
     {id:'coach_contact', type:'choice', label:"How often do you interact with your team's coach at Valor?", options:['Daily','Weekly','Once every couple weeks','Monthly','Once every couple months','I have not communicated with the technical staff at Valor'], required:true},
     Object.assign({id:'coach_comm', type:'scale', label:"How well does your team's coach communicate with your player at Valor?", required:true}, COMM)
   ]},
-  { title:'Club communication', intro:'These two questions are about communication from the club as a whole, separate from your team\'s coach.', q:[
-    Object.assign({id:'club_comm', type:'scale', label:"How would you rate the quality of Valor's club-level communication with your family?", required:true}, COMM),
-    Object.assign({id:'director_comm', type:'scale', label:"How would you rate the quality of Valor's director-level communication with your family?", required:true}, COMM)
+  { title:'Club communication', intro:'These questions are about the club as a whole, separate from your team\'s coach.', q:[
+    Object.assign({id:'club_comm', family:true, type:'scale', label:"How would you rate the quality of Valor's club-level communication with your family?", required:true}, COMM),
+    Object.assign({id:'director_comm', family:true, type:'scale', label:"How would you rate the quality of Valor's director-level communication with your family?", required:true}, COMM),
+    {id:'reg_ease', family:true, type:'scale', label:'How easy was registration and setting up your PlayMetrics account this season?', required:true, min:1, max:5, low:'Very difficult', high:'Very easy'}
   ]},
   { title:'Training and games', q:[
     {id:'facilities', type:'scale', label:'How do you rate the training facilities at Virginia Valor FC?', help:'Most of the fields Valor trains and plays on are owned and maintained by the county, not the club. We share what families tell us here with the county staff who manage them, so specific details about field conditions, lighting or other issues help us push for improvements on your behalf.', required:true, min:1, max:5, low:'Poor', high:'Excellent'},
@@ -353,12 +359,13 @@ const STEPS = [
     {id:'compete_why', type:'text', label:'Please provide any commentary on the competitiveness of both training and league games at Valor.'}
   ]},
   { title:'Cost and value', q:[
-    {id:'cost', type:'choice', label:'How do you rate the overall cost of participation at Virginia Valor FC?', options:['High','Moderate','Low'], required:true},
-    {id:'value', type:'choice', label:'How do you rate the overall value of participation at Virginia Valor FC?', options:['High','Moderate','Low'], required:true},
-    {id:'fees_value', type:'choice', label:'Do you find value in the fact that your annual Valor fees cover the following?', fees:true, options:['Yes','No'], two:true, required:true}
+    {id:'cost', family:true, type:'choice', label:'How do you rate the overall cost of participation at Virginia Valor FC?', options:['High','Moderate','Low'], required:true},
+    {id:'value', family:true, type:'choice', label:'How do you rate the overall value of participation at Virginia Valor FC?', options:['High','Moderate','Low'], required:true},
+    {id:'fees_top', family:true, type:'multi', max:3, label:'Your annual fees cover everything listed here. Which matter most to your family?', help:'Choose up to three, or skip this question. A few items, such as winter indoor programming, apply only to certain age groups.', groups:FEES},
+    {id:'fees_value', family:true, type:'choice', label:'Do you find value in the fact that your annual Valor fees cover the items listed above?', options:['Yes','No'], two:true, required:true}
   ]},
   { title:'Priorities', q:[
-    {id:'rank', type:'rank', label:'Please rank the following criteria for selecting a soccer program in order of importance.', help:'1 is most important. Please do not use the same number twice. Choose N/A for anything that does not apply.', items:[
+    {id:'rank', family:true, type:'rank', label:'Please rank the following criteria for selecting a soccer program in order of importance.', help:'1 is most important. Please do not use the same number twice. Choose N/A for anything that does not apply.', items:[
       {id:'rank_proximity', label:'Proximity to home'},
       {id:'rank_coaching', label:'Quality of coaching'},
       {id:'rank_facilities', label:'Quality of facilities'},
@@ -366,11 +373,12 @@ const STEPS = [
       {id:'rank_competition', label:'Level of competition'},
       {id:'rank_friends', label:'Opportunity to play with friends and/or family'}
     ]},
-    {id:'intl_trip', type:'choice', label:'Are you interested in an international trip with your team or age group?', options:['Yes','No'], two:true, required:true},
-    {id:'intl_type', type:'choice', label:'If an international team trip is of interest, would you prefer to play tournaments or friendlies?', options:['Tournament','Friendly'], two:true, required:true, show:{id:'intl_trip', eq:'Yes'}}
+    {id:'intl_trip', family:true, type:'choice', label:'Are you interested in an international trip with your team or age group?', options:['Yes','No'], two:true, required:true},
+    {id:'intl_type', family:true, type:'choice', label:'If an international team trip is of interest, would you prefer to play tournaments or friendlies?', options:['Tournament','Friendly'], two:true, required:true, show:{id:'intl_trip', eq:'Yes'}}
   ]},
   { title:'Anything else', recap:true, q:[
-    {id:'feedback', type:'text', label:'Please provide any additional thoughts, feedback or suggestions that you have, which you believe will benefit the experience for our players.'}
+    {id:'feedback', type:'text', label:'Please provide any additional thoughts, feedback or suggestions that you have, which you believe will benefit the experience for our players.'},
+    {id:'sponsor', family:true, namedOnly:true, type:'choice', label:'Would you like someone from the club to contact you about business sponsorship or supporting our financial assistance program?', options:['Yes, please reach out','No, thank you']}
   ]}
 ];
 
@@ -384,20 +392,24 @@ const Q_BY_ID = Object.fromEntries(ALL_Q.map(q => [q.id, q]));
 const form = $('#survey');
 const vform = $('#verifyForm');
 
-const state = { code:'', masked:'', named:null, name:'', remaining:0, total:0, done:0, step:0, teams:[] };
+const state = { code:'', masked:'', named:null, name:'', remaining:0, total:0, done:0, step:0, teams:[], familyDone:false };
 
 /* ===== Render ===== */
 function optLabel(q){ return q.required || q.type === 'rank' ? '' : '<span class="opt">Optional</span>'; }
 
 function renderQ(q){
   if (q.type === 'team') return '<fieldset class="q" data-q="team" id="teamQ"></fieldset>';
-  const show = q.show ? ' data-show="1"' : '';
+  const show = (q.show || q.family || q.namedOnly) ? ' data-show="1"' : '';
   const help = q.help ? `<p class="help" id="${q.id}-help">${esc(q.help)}</p>` : '';
   const err = `<p class="err" id="${q.id}-err" role="alert" hidden></p>`;
   if (q.type === 'choice'){
     const fees = q.fees ? `<div class="fees">${FEES.map(g => `<div><h4>${esc(g.group)}</h4><ul>${g.items.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>`).join('')}</div>` : '';
     return `<fieldset class="q" data-q="${q.id}"${show}><legend>${esc(q.label)}${optLabel(q)}</legend>${help}${fees}
       <div class="bars${q.two ? ' two' : ''}">${q.options.map(o => `<label class="bar"><input type="radio" name="${q.id}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')}</div>${err}</fieldset>`;
+  }
+  if (q.type === 'multi'){
+    return `<fieldset class="q" data-q="${q.id}"${show}><legend>${esc(q.label)}${optLabel(q)}</legend>${help}
+      ${q.groups.map(g => `<h4 class="multi-group">${esc(g.group)}</h4><div class="bars compact">${g.items.map(o => `<label class="bar"><input type="checkbox" name="${q.id}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')}</div>`).join('')}${err}</fieldset>`;
   }
   if (q.type === 'select'){
     return `<div class="q" data-q="${q.id}"${show}><label class="qlabel" for="${q.id}">${esc(q.label)}${optLabel(q)}</label>${help}
@@ -420,7 +432,7 @@ function renderQ(q){
   }
   if (q.type === 'rank'){
     const nums = q.items.map((_, i) => `<option>${i + 1}</option>`).join('') + '<option>N/A</option>';
-    return `<fieldset class="q" data-q="${q.id}"><legend>${esc(q.label)}</legend>${help}
+    return `<fieldset class="q" data-q="${q.id}"${show}><legend>${esc(q.label)}</legend>${help}
       ${q.items.map(it => `<div class="rank-row"><label for="${it.id}">${esc(it.label)}</label><select id="${it.id}" name="${it.id}"><option value="">Rank</option>${nums}</select></div>`).join('')}${err}</fieldset>`;
   }
   return '';
@@ -470,20 +482,30 @@ function renderRecap(){
 
 /* ===== Values, visibility, validation ===== */
 function val(id){
+  if (Q_BY_ID[id] && Q_BY_ID[id].type === 'multi')
+    return [...form.querySelectorAll(`input[name="${id}"]:checked`)].map(i => i.value).join(' | ');
   const f = form.elements[id];
   if (!f) return '';
   return (f.value || '').trim();
 }
+// Family questions are asked once per parent (on their first survey). Named-only questions
+// appear only when the parent is including their email.
 function isVisible(q){
+  if (q.family && state.familyDone) return false;
+  if (q.namedOnly && !state.named) return false;
   if (!q.show) return true;
-  return isVisible(Q_BY_ID[q.show.id]) && val(q.show.id) === q.show.eq;
+  if (!isVisible(Q_BY_ID[q.show.id])) return false;
+  const v = val(q.show.id);
+  if (q.show.lte != null) return v !== '' && Number(v) <= q.show.lte;
+  return v === q.show.eq;
 }
+function activeSteps(){ return STEPS.map((s, i) => i).filter(i => STEPS[i].q.some(isVisible)); }
 function updateVisibility(){
   form.querySelectorAll('[data-show]').forEach(node => {
     const vis = isVisible(Q_BY_ID[node.dataset.q]);
     node.hidden = !vis;
     if (!vis){
-      node.querySelectorAll('input').forEach(i => { if (i.type === 'radio') i.checked = false; else i.value = ''; });
+      node.querySelectorAll('input').forEach(i => { if (i.type === 'radio' || i.type === 'checkbox') i.checked = false; else i.value = ''; });
       node.querySelectorAll('textarea,select').forEach(i => { i.value = ''; });
     }
   });
@@ -517,7 +539,7 @@ function collectAnswers(){
   const out = {};
   ALL_Q.forEach(q => {
     if (q.type === 'team') return;
-    if (q.type === 'rank') q.items.forEach(it => { out[it.id] = val(it.id); });
+    if (q.type === 'rank') q.items.forEach(it => { out[it.id] = isVisible(q) ? val(it.id) : ''; });
     else out[q.id] = isVisible(q) ? val(q.id) : '';
   });
   return out;
@@ -531,8 +553,10 @@ function showStep(i){
   form.hidden = false;
   $('#progress').hidden = false;
   form.querySelectorAll('.step').forEach(s => { s.hidden = Number(s.dataset.step) !== i; });
-  [...$('#ticks').children].forEach((li, n) => { li.className = n < i ? 'done' : (n === i ? 'now' : ''); });
-  $('#progressText').textContent = `Section ${i + 1} of ${STEPS.length}`;
+  const act = activeSteps(), pos = act.indexOf(i);
+  $('#ticks').innerHTML = act.map((_, n) => `<li class="${n < pos ? 'done' : (n === pos ? 'now' : '')}"></li>`).join('');
+  $('#ticks').style.gridTemplateColumns = `repeat(${act.length}, 1fr)`;
+  $('#progressText').textContent = `Section ${pos + 1} of ${act.length}`;
   $('#surveyCount').textContent = state.total > 1 ? `Player ${state.done + 1} of ${state.total}` : '';
   if (STEPS[i].recap) renderRecap();
   $('.sheet').scrollIntoView({behavior:'smooth', block:'start'});
@@ -545,14 +569,14 @@ async function api(payload){
     await sleep(450);
     if (payload.action === 'start'){
       if (normCode(payload.code).length !== 8) return {ok:false, error:'bad_code'};
-      return previewTeams.length ? {ok:true, remaining:previewTeams.length, teams:previewTeams.slice(), email:'d***@virginiavalorfc.org'} : {ok:false, error:'used_up'};
+      return previewTeams.length ? {ok:true, remaining:previewTeams.length, teams:previewTeams.slice(), familyDone: previewTeams.length < 2, email:'d***@virginiavalorfc.org'} : {ok:false, error:'used_up'};
     }
     if (payload.action === 'resend') return {ok:true};
     if (payload.action === 'submit'){
       const t = previewTeams.length === 1 ? previewTeams[0] : payload.team;
       if (previewTeams.indexOf(t) < 0) return {ok:false, error:'pick_team', teams:previewTeams.slice()};
       previewTeams.splice(previewTeams.indexOf(t), 1);
-      return {ok:true, remaining:previewTeams.length, teams:previewTeams.slice()};
+      return {ok:true, remaining:previewTeams.length, teams:previewTeams.slice(), familyDone:true};
     }
   }
   const res = await fetch(CONFIG.SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload)});
@@ -627,8 +651,9 @@ vform.addEventListener('submit', async e => {
   const r = await safeApi({action:'start', code, website:$('#website').value});
   btn.disabled = false; btn.textContent = 'Start survey';
   if (r.ok){
-    Object.assign(state, {code, masked:r.email || '', named: mode === 'named', name: $('#rname').value.trim(), remaining:r.remaining, total:r.remaining, done:0, teams:r.teams || []});
+    Object.assign(state, {code, masked:r.email || '', named: mode === 'named', name: $('#rname').value.trim(), remaining:r.remaining, total:r.remaining, done:0, teams:r.teams || [], familyDone: r.familyDone === true});
     renderTeam();
+    updateVisibility();
     showStep(0);
   } else {
     codeErr.textContent = MESSAGES[r.error] || MESSAGES.network; codeErr.hidden = false;
@@ -639,18 +664,24 @@ vform.addEventListener('submit', async e => {
 
 /* ===== Survey ===== */
 form.addEventListener('change', e => {
+  const mq = e.target.type === 'checkbox' && Q_BY_ID[e.target.name];
+  if (mq && mq.max){
+    const n = form.querySelectorAll(`input[name="${mq.id}"]:checked`).length;
+    if (n > mq.max){ e.target.checked = false; setErr(mq.id, `Please choose up to ${mq.max}.`); return; }
+  }
   updateVisibility();
   const holder = e.target.closest('[data-q]');
   if (holder) setErr(holder.dataset.q, '');
 });
 
 form.addEventListener('click', async e => {
-  if (e.target.closest('[data-toggle-mode]')){ state.named = !state.named; renderRecap(); return; }
-  if (e.target.closest('[data-back]')){ showStep(state.step - 1); return; }
+  if (e.target.closest('[data-toggle-mode]')){ state.named = !state.named; updateVisibility(); renderRecap(); return; }
+  const act = activeSteps(), pos = act.indexOf(state.step);
+  if (e.target.closest('[data-back]')){ showStep(act[Math.max(0, pos - 1)]); return; }
   const next = e.target.closest('[data-next]');
   if (!next) return;
   if (!validateStep(state.step)) return;
-  if (state.step < STEPS.length - 1){ showStep(state.step + 1); return; }
+  if (pos < act.length - 1){ showStep(act[pos + 1]); return; }
 
   const errNode = form.querySelector(`.step[data-step="${state.step}"] [data-submit-err]`);
   submitSurvey(next, errNode);
@@ -664,7 +695,7 @@ async function submitSurvey(next, errNode){
   const team = val('team');
   const r = await safeApi({action:'submit', code:state.code, named:state.named, name:state.named ? state.name : '', team, answers, website:$('#website').value});
   next.disabled = false; next.textContent = 'Submit survey';
-  if (r.ok){ state.done++; state.remaining = r.remaining; state.teams = r.teams || []; showDone(answers, team); return; }
+  if (r.ok){ state.done++; state.remaining = r.remaining; state.teams = r.teams || []; showDone(answers, team); state.familyDone = true; return; }
   if (r.error === 'pick_team' && r.teams){ state.teams = r.teams; renderTeam(); }
   errNode.textContent = MESSAGES[r.error] || MESSAGES.network; errNode.hidden = false;
 }
@@ -673,7 +704,7 @@ function showDone(answers, team){
   form.hidden = true; $('#progress').hidden = true; $('#donePanel').hidden = false;
   const left = state.remaining;
   $('#doneText').textContent = (left > 0
-    ? `Your survey has been submitted. You have ${left} more ${left === 1 ? 'player' : 'players'} to complete a survey for.`
+    ? `Your survey has been submitted. You have ${left} more ${left === 1 ? 'player' : 'players'} to complete a survey for. The next one is shorter: it only asks about that player's team.`
     : (state.total > 1 ? 'Your surveys have been submitted. That covers every player linked to your code.' : 'Your survey has been submitted.')
        + ' If another parent or guardian is on your PlayMetrics account, they received their own link and are welcome to take the survey too.')
     + (state.named ? ' Because you included your email, someone from the club may reach out about your answers.' : ' Your answers were saved with your player\'s team and without your name or email.');
@@ -693,11 +724,13 @@ function showDone(answers, team){
 }
 
 $('#nextSurvey').addEventListener('click', () => {
+  state.familyDone = true;
   form.reset();
   renderTeam();
+  updateVisibility();
   ALL_Q.forEach(q => setErr(q.id, ''));
   updateVisibility();
-  showStep(0);
+  showStep(activeSteps()[0]);
 });
 
 /* ===== Start ===== */
