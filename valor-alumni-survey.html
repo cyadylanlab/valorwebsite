@@ -482,6 +482,7 @@
   var go = document.getElementById("go");
   var formerr = document.getElementById("formerr");
   var bar = document.getElementById("bar");
+  var sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 
   /* ---------- ranking: one rank per item, no duplicates ---------- */
   var items = Array.prototype.slice.call(document.querySelectorAll("#rank .item"));
@@ -640,6 +641,7 @@
     order.forEach(function(k,i){ data["rank_" + k] = i + 1; });
     data.rank_order = order.map(function(k){ return labelOf(k); }).join(" > ");
     data.submitted = new Date().toISOString();
+    data.sid = sid;
 
     go.disabled = true; go.textContent = "Sending";
 
@@ -650,14 +652,29 @@
       done.focus();
       done.scrollIntoView({behavior:"smooth",block:"start"});
     }
+    function fail(msg){
+      go.disabled = false; go.textContent = "Submit response";
+      formerr.textContent = msg;
+      formerr.style.display = "block";
+      formerr.scrollIntoView({behavior:"smooth",block:"center"});
+    }
     if(!ENDPOINT){ setTimeout(finish, 400); return; }
 
-    fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)})
-      .then(finish)
+    var body = JSON.stringify(data);
+    var opts = {method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:body};
+    // First try: read the reply so a save that failed is never shown as a success.
+    fetch(ENDPOINT, opts)
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        if(res && res.ok) finish();
+        else fail("We could not save your response just now. Please try again in a minute.");
+      })
       .catch(function(){
-        go.disabled = false; go.textContent = "Submit response";
-        formerr.textContent = "Your response did not send. Please check your connection and try again.";
-        formerr.style.display = "block";
+        // The reply could not be read (some browsers and networks block it). Send again without
+        // reading the reply. The submission id stops it from being saved twice.
+        fetch(ENDPOINT, {method:"POST",mode:"no-cors",headers:opts.headers,body:body})
+          .then(finish)
+          .catch(function(){ fail("Your response did not send. Please check your connection and try again."); });
       });
   });
 })();
