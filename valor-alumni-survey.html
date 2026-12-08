@@ -109,6 +109,16 @@
   .otherrank input[type=text]{min-height:58px}
   .otherfield{display:none;margin-top:14px;max-width:460px}
   .otherfield.show{display:block}
+  .photo{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .photo input[type=file]{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+  .filebtn{display:inline-block;margin:0;cursor:pointer;font-weight:600;font-size:15px;padding:12px 20px;background:#fff;border:1px solid #8a8a8a;border-bottom:3px solid #8a8a8a}
+  .filebtn:hover{border-color:var(--ink)}
+  .photo:focus-within .filebtn{outline:3px solid var(--brass);outline-offset:2px}
+  .thumbwrap{display:flex;align-items:center;gap:14px}
+  .thumbwrap[hidden],#photouse[hidden]{display:none}
+  .thumbwrap img{width:96px;height:96px;object-fit:cover;border:1px solid #8a8a8a;display:block}
+  .photoerr{color:#9c1c1c;font-size:14px;font-weight:600;margin-top:8px;display:none}
+  .photoerr.show{display:block}
   .rankmeta{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:14px;color:var(--mute)}
   button.link{background:none;border:0;color:var(--ink);text-decoration:underline;min-width:0;padding:4px 0;font-weight:500;letter-spacing:0;font-size:14px}
   button.link:hover{background:none;box-shadow:none;text-decoration-thickness:2px}
@@ -403,6 +413,27 @@
               </div>
               <div class="err">Select one</div>
             </div>
+            <div id="photoblock">
+              <span class="lab" id="photolab">Add a recent photo <span class="opt">(optional)</span></span>
+              <p class="hint">A clear, recent photo of you. Pick one you took or have permission to share. If you would like to be featured, a photo helps.</p>
+              <div class="photo" id="photo">
+                <label class="filebtn" for="photofile" id="photobtn">Choose a photo</label>
+                <input type="file" id="photofile" accept="image/*" aria-labelledby="photolab">
+                <div class="thumbwrap" id="thumbwrap" hidden>
+                  <img id="thumb" alt="Your chosen photo">
+                  <button type="button" class="link" id="photoremove">Remove photo</button>
+                </div>
+              </div>
+              <div class="photoerr" id="photoerr" role="alert"></div>
+              <div data-field data-group="photo_use" id="photouse" hidden>
+                <span class="lab" style="margin-top:18px">How can we use your photo?</span>
+                <div class="stack">
+                  <label class="pick"><input type="radio" name="photo_use" value="Club only"><span>Keep it within the club</span></label>
+                  <label class="pick"><input type="radio" name="photo_use" value="Website and social media"><span>We may feature it on the Valor website and social media. We will confirm with you before anything is published.</span></label>
+                </div>
+                <div class="err">Select one</div>
+              </div>
+            </div>
             <div>
               <span class="lab">Staying in touch <span class="opt">(optional)</span></span>
               <div class="stack">
@@ -499,8 +530,42 @@
   });
   renderRank();
 
+  /* ---------- optional photo ---------- */
+  var photoFile = document.getElementById("photofile"), thumb = document.getElementById("thumb");
+  var thumbwrap = document.getElementById("thumbwrap"), photoUse = document.getElementById("photouse");
+  var photoErr = document.getElementById("photoerr"), photoBtn = document.getElementById("photobtn");
+  var photoData = "", photoName = "";
+  function photoMsg(t){ photoErr.textContent = t || ""; photoErr.classList.toggle("show", !!t); }
+  function photoClear(){
+    photoData = ""; photoName = ""; photoFile.value = ""; thumb.removeAttribute("src");
+    thumbwrap.hidden = true; photoUse.hidden = true; photoBtn.textContent = "Choose a photo";
+    form.querySelectorAll('input[name="photo_use"]').forEach(function(r){ r.checked = false; });
+    photoUse.classList.remove("bad"); photoMsg(""); progress();
+  }
+  photoFile.addEventListener("change", function(){
+    var f = photoFile.files && photoFile.files[0];
+    if(!f) return;
+    photoMsg("");
+    if(f.size > 25 * 1024 * 1024){ photoClear(); photoMsg("That file is too large. Please choose a photo under 25 MB."); return; }
+    var url = URL.createObjectURL(f), img = new Image();
+    img.onload = function(){
+      var max = 1600, w = img.naturalWidth, h = img.naturalHeight, r = Math.min(1, max / Math.max(w, h));
+      var c = document.createElement("canvas"); c.width = Math.round(w * r); c.height = Math.round(h * r);
+      var ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(img,0,0,c.width,c.height);
+      var out = c.toDataURL("image/jpeg", 0.85);
+      URL.revokeObjectURL(url);
+      photoData = out.split(",")[1]; photoName = f.name;
+      thumb.src = out; thumbwrap.hidden = false; photoUse.hidden = false; photoBtn.textContent = "Choose a different photo";
+      progress();
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); photoClear(); photoMsg("We could not read that file. Please choose a JPG or PNG photo."); };
+    img.src = url;
+  });
+  document.getElementById("photoremove").addEventListener("click", photoClear);
+
   /* ---------- validation ---------- */
   function groupValid(name){
+    if(name === "photo_use") return !photoData || !!form.querySelector('input[name="photo_use"]:checked');
     if(name === "rank") return coreCount() === 6;
     return !!form.querySelector('input[name="'+name+'"]:checked');
   }
@@ -563,7 +628,9 @@
     }
     var fd = new FormData(form), data = {};
     fd.forEach(function(v,k){ data[k] = v; });
-    delete data.website;
+    delete data.website; delete data.photo;
+    if(photoData){ data.photo_data = photoData; data.photo_name = photoName; }
+    else{ delete data.photo_use; }
     data.playing = Array.prototype.map.call(form.querySelectorAll('input[name="playing"]:checked'),function(x){
       var t = playOtherText.value.trim();
       return (x.value === "Other" && t) ? "Other: " + t : x.value;
