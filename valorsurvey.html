@@ -165,6 +165,7 @@
   .resend-row input{flex:1 1 240px}
   .team-fixed{margin:0;padding:16px 18px;background:var(--warm);border-left:6px solid var(--gold);color:var(--muted);font-size:15.5px}
   .team-fixed strong{display:block;color:var(--ink,#111);font-size:19px;margin-bottom:4px}
+  .who-reads{margin:16px 0 20px;padding:14px 16px;border:1.5px solid var(--ink);font-size:16px}
   .recap{margin-top:8px;padding:18px 20px;background:var(--warm);border-left:6px solid var(--gold)}
   .recap p{margin:0}
   .recap .link{margin-top:8px;text-align:left;display:inline-block}
@@ -265,17 +266,18 @@
       <fieldset class="block" style="border:0;margin-left:0;margin-right:0;padding-left:0;padding-right:0;min-width:0">
         <legend style="float:left;width:100%;padding:0"><h3>How your answers are recorded</h3></legend>
         <p class="intro" style="clear:both;margin-top:0">You decide. We get the most out of responses we can follow up on, so we encourage you to include your email. If you would rather stay anonymous, that is completely fine, and your feedback counts the same.</p>
+        <p class="who-reads"><strong>Only the survey review committee reads individual responses.</strong> Coaches and other club staff do not have access to them. When the committee passes feedback along, it shares themes and overall results, never who said what.</p>
         <div class="modes">
           <label class="mode">
             <input type="radio" name="mode" value="named">
             <span class="mode-head"><span class="mode-title">Include my email with my answers</span><span class="mark"></span></span>
             <span class="mode-text" style="margin-bottom:12px"><span class="tag cap">Recommended</span></span>
-            <span class="mode-text">Club staff can see who wrote each response. That lets us follow up with you, get the full story behind a concern about a specific team, and let you know when something has been addressed. Your email comes from your code, so there is nothing extra to type.</span>
+            <span class="mode-text">The survey review committee can see who wrote each response. That lets the committee follow up with you, get the full story behind a concern about a specific team, and let you know when something has been addressed. Your email comes from your code, so there is nothing extra to type.</span>
           </label>
           <label class="mode">
             <input type="radio" name="mode" value="anon">
             <span class="mode-head"><span class="mode-title">Keep my answers anonymous</span><span class="mark"></span></span>
-            <span class="mode-text">Your answers are saved with no name and no email. We do keep your player's team with each survey, because feedback only helps when we know which team it is about. Staff see the team, never who wrote it.</span>
+            <span class="mode-text">Your answers are saved with no name and no email. We do keep your player's team with each survey, because feedback only helps when we know which team it is about. The committee sees the team, never who wrote it.</span>
           </label>
         </div>
         <div class="name-field" id="nameField" hidden>
@@ -379,7 +381,7 @@ const STEPS = [
   ]},
   { title:'Anything else', recap:true, q:[
     {id:'feedback', type:'text', label:'Please provide any additional thoughts, feedback or suggestions that you have, which you believe will benefit the experience for our players.'},
-    {id:'sponsor', family:true, namedOnly:true, type:'choice', label:'Would you like someone from the club to contact you about business sponsorship or supporting our financial assistance program?', options:['Yes, please reach out','No, thank you']}
+    {id:'sponsor', family:true, namedOnly:true, type:'choice', label:'Would you like the club to contact you about business sponsorship or supporting our financial assistance program?', help:'If you choose yes, the committee passes only your contact details to the staff member who handles partnerships, not your survey answers.', options:['Yes, please reach out','No, thank you']}
   ]}
 ];
 
@@ -475,7 +477,7 @@ function renderRecap(){
   const r = $('#recap');
   if (!r) return;
   r.innerHTML = state.named
-    ? `<p><strong>Your answers will include your email${state.name ? ' and name' : ''}</strong> (${esc(state.masked)}), so we can follow up with you.</p>
+    ? `<p><strong>Your answers will include your email${state.name ? ' and name' : ''}</strong> (${esc(state.masked)}), so the survey review committee can follow up with you.</p>
        <button type="button" class="link" data-toggle-mode>Keep my answers anonymous instead</button>`
     : `<p><strong>Your answers will be saved anonymously.</strong> No name or email will be attached. Your player's team (${esc(val('team'))}) is included.</p>
        <button type="button" class="link" data-toggle-mode>Include my email instead</button>`;
@@ -547,6 +549,15 @@ function collectAnswers(){
 }
 
 /* ===== Navigation ===== */
+// Inside the Wix embed, scrolling here does not move the Wix page, so also ask the Wix page
+// (see wix-page-code.js) to scroll back to the top of the survey.
+function scrollToSurveyTop(){
+  $('.sheet').scrollIntoView({behavior:'smooth', block:'start'});
+  const msg = {valor:'scroll-top'};
+  try { if (window.parent !== window) window.parent.postMessage(msg, '*'); } catch (err) {}
+  try { if (window.top !== window.parent) window.top.postMessage(msg, '*'); } catch (err) {}
+}
+
 function showStep(i){
   state.step = i;
   $('#verifyPanel').hidden = true;
@@ -560,7 +571,7 @@ function showStep(i){
   $('#progressText').textContent = `Section ${pos + 1} of ${act.length}`;
   $('#surveyCount').textContent = state.total > 1 ? `Player ${state.done + 1} of ${state.total}` : '';
   if (STEPS[i].recap) renderRecap();
-  $('.sheet').scrollIntoView({behavior:'smooth', block:'start'});
+  scrollToSurveyTop();
 }
 
 /* ===== Server calls ===== */
@@ -708,7 +719,7 @@ function showDone(answers, team){
     ? `Your survey has been submitted. You have ${left} more ${left === 1 ? 'player' : 'players'} to complete a survey for. The next one is shorter: it only asks about that player's team.`
     : (state.total > 1 ? 'Your surveys have been submitted. That covers every player linked to your code.' : 'Your survey has been submitted.')
        + ' If another parent or guardian is on your PlayMetrics account, they received their own link and are welcome to take the survey too.')
-    + (state.named ? ' Because you included your email, someone from the club may reach out about your answers.' : ' Your answers were saved with your player\'s team and without your name or email.');
+    + (state.named ? ' Because you included your email, a member of the survey review committee may reach out about your answers.' : ' Your answers were saved with your player\'s team and without your name or email.');
   $('#nextWrap').hidden = left <= 0;
   if (PREVIEW){
     const row = Object.assign({
@@ -721,7 +732,7 @@ function showDone(answers, team){
     $('#savedRows').innerHTML = Object.entries(row).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v === '' ? '(blank)' : v)}</td></tr>`).join('');
     $('#savedPreview').hidden = false;
   }
-  $('.sheet').scrollIntoView({behavior:'smooth', block:'start'});
+  scrollToSurveyTop();
 }
 
 $('#nextSurvey').addEventListener('click', () => {
