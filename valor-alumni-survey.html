@@ -216,6 +216,8 @@
   }
   h1{text-wrap:balance}
   .embedded footer{display:none}
+  .grid.finished{grid-template-columns:minmax(0,1fr)}
+  .grid.finished .letter{display:none}
   .hero-sub{text-wrap:pretty}
 </style>
 </head>
@@ -321,12 +323,22 @@
             </div>
             <div class="row2">
               <div>
-                <label for="field">School or employer <span class="opt">(optional)</span></label>
-                <input type="text" id="field" name="field">
+                <label for="field">School <span class="opt">(optional)</span></label>
+                <input type="text" id="field" name="field" maxlength="120">
               </div>
               <div>
                 <label for="place">City and state <span class="opt">(optional)</span></label>
-                <input type="text" id="place" name="place" autocomplete="address-level2">
+                <input type="text" id="place" name="place" autocomplete="address-level2" maxlength="120">
+              </div>
+            </div>
+            <div class="row2">
+              <div>
+                <label for="job_title">Job title <span class="opt">(optional)</span></label>
+                <input type="text" id="job_title" name="job_title" autocomplete="organization-title" maxlength="120">
+              </div>
+              <div>
+                <label for="company">Company <span class="opt">(optional)</span></label>
+                <input type="text" id="company" name="company" autocomplete="organization" maxlength="120">
               </div>
             </div>
             <div data-field data-group="playing">
@@ -337,13 +349,14 @@
                 <input type="checkbox" name="playing" id="p2" value="Intramurals"><label for="p2">Intramurals</label>
                 <input type="checkbox" name="playing" id="p3" value="Semi-pro"><label for="p3">Semi-pro</label>
                 <input type="checkbox" name="playing" id="p4" value="Pro"><label for="p4">Pro</label>
+                <input type="checkbox" name="playing" id="p8" value="Adult soccer"><label for="p8">Adult soccer</label>
                 <input type="checkbox" name="playing" id="p5" value="Indoor"><label for="p5">Indoor</label>
                 <input type="checkbox" name="playing" id="p7" value="Other"><label for="p7">Other</label>
                 <input type="checkbox" name="playing" id="p6" value="Not currently playing" data-none="1"><label for="p6">Not currently playing</label>
               </div>
               <div class="otherfield" id="playing_other_wrap">
                 <label for="playing_other">Tell us what <span class="opt">(optional)</span></label>
-                <input type="text" id="playing_other" name="playing_other" maxlength="120" placeholder="For example, adult league or coaching">
+                <input type="text" id="playing_other" name="playing_other" maxlength="120" placeholder="For example, coaching or futsal">
               </div>
               <div class="err">Select at least one</div>
             </div>
@@ -476,6 +489,16 @@
 (function(){
   // Paste the deployed Apps Script /exec URL here. Empty means preview mode (nothing is sent).
   var ENDPOINT = "https://script.google.com/macros/s/AKfycbxm3dJODcBdsIMsigwe1yAhaY3DpDQ6UyxmXHJHUzkRr4w15CxtEdCf8o8Lekmi8jLJyw/exec";
+
+  // Always start at the top. Browsers otherwise reopen a page (or an embedded frame) where it was last scrolled.
+  try{ if("scrollRestoration" in history) history.scrollRestoration = "manual"; }catch(e){}
+  function toTop(){
+    window.scrollTo(0,0);
+    // Inside the Wix page, also ask the site to bring the top of this form into view.
+    try{ document.querySelector(".hero").scrollIntoView({block:"start"}); }catch(e){}
+  }
+  window.scrollTo(0,0);
+  window.addEventListener("pageshow", function(){ window.scrollTo(0,0); });
 
   var form = document.getElementById("f");
   var done = document.getElementById("done");
@@ -649,8 +672,9 @@
       form.style.display = "none";
       done.style.display = "block";
       bar.style.width = "100%";
-      done.focus();
-      done.scrollIntoView({behavior:"smooth",block:"start"});
+      document.querySelector(".grid").classList.add("finished");
+      done.focus({preventScroll:true});
+      toTop();
     }
     function fail(msg){
       go.disabled = false; go.textContent = "Submit response";
