@@ -19,6 +19,7 @@
   --wash:#f6f4f0;
   --rule:#e2ded5;
   --rule-dk:#2a2823;
+  --brass:#c8b98f;
   --maxw:1120px;
 }
 *{box-sizing:border-box}
@@ -52,6 +53,8 @@ h1,h2,h3,h4{font-family:"Big Shoulders Display",Impact,sans-serif;text-transform
 .btn.ghost:hover{background:var(--ink);border-color:var(--ink);color:#fff}
 .btn.gold{background:var(--gold);border-color:var(--gold);color:var(--ink)}
 .btn.gold:hover{background:#fff;border-color:#fff}
+.btn.ghost-lt{background:transparent;color:#fff;border-color:rgba(255,255,255,.75)}
+.btn.ghost-lt:hover{background:#fff;border-color:#fff;color:var(--ink)}
 a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
 .eyebrow{
@@ -60,12 +63,17 @@ a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   letter-spacing:.22em;text-transform:uppercase;color:var(--gold-dk);margin:0 0 20px;
 }
 
-/* ---------------- hero ---------------- */
-.hero{border-bottom:1px solid var(--rule);overflow:hidden}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:stretch}
-.hero-copy{padding:52px 0 56px;min-width:0}
+/* ---------------- hero: photo behind the title, dark like the futsal page ---------------- */
+.hero{position:relative;overflow:hidden;background:#0d0d0d;color:#fff;isolation:isolate}
+.hero-media{position:absolute;top:0;right:0;bottom:0;width:64%;z-index:-1}
+.hero-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 32%;display:block;filter:saturate(.85) contrast(1.05)}
+.hero-media::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,#0d0d0d 0%,rgba(13,13,13,.86) 22%,rgba(13,13,13,.35) 48%,rgba(13,13,13,.06) 74%,rgba(13,13,13,.2) 100%),
+             linear-gradient(0deg,rgba(13,13,13,.75) 0%,rgba(13,13,13,0) 34%),
+             linear-gradient(180deg,rgba(13,13,13,.45) 0%,rgba(13,13,13,0) 20%)}
+.hero-copy{padding:56px 0 68px;min-height:720px;max-width:600px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 .crest{display:block;width:78px;height:auto;margin:0 0 22px}
-@media(max-width:560px){.crest{width:64px}}
+.hero .eyebrow{color:var(--brass)}
 .wm{position:relative;margin:0;--bev:clamp(2px,.35vw,4px);font-size:clamp(34px,14.6vw,104px);line-height:.86;display:flex;flex-direction:column;align-items:flex-start}
 @media(min-width:861px){.wm{font-size:min(104px,8vw)}}
 .lock{
@@ -75,11 +83,11 @@ a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 }
 /* rule sits on the baseline of THE */
 .l-the{display:flex;align-items:flex-end;gap:.4em;font-size:.25em;line-height:1;margin:0 0 .4em}
-.l-the b{font-family:"Big Shoulders Display",sans-serif;font-weight:800;line-height:1;letter-spacing:.34em;text-transform:uppercase;color:var(--gold-dk)}
+.l-the b{font-family:"Big Shoulders Display",sans-serif;font-weight:800;line-height:1;letter-spacing:.34em;text-transform:uppercase;color:var(--brass)}
 .l-the i{flex:1;height:var(--bar);background:var(--gold);margin-bottom:.14em}
 .wm .w{
   display:block;font-family:"Big Shoulders Display",sans-serif;font-weight:900;white-space:nowrap;
-  font-size:1em;line-height:.86;letter-spacing:.004em;text-transform:uppercase;position:relative;
+  font-size:1em;line-height:.86;letter-spacing:.004em;text-transform:uppercase;position:relative;color:#fff;
 }
 .wm .w::before{
   content:attr(data-t);position:absolute;left:0;top:0;color:var(--gold);
@@ -96,32 +104,27 @@ a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   margin:22px 0 0;padding-left:16px;border-left:3px solid var(--gold);
   font-family:"Big Shoulders Display",sans-serif;font-weight:700;
   font-size:clamp(19px,2.3vw,25px);line-height:1.15;letter-spacing:.04em;
-  text-transform:uppercase;color:var(--ink-2);max-width:26ch;
+  text-transform:uppercase;color:#ebe7df;max-width:26ch;
 }
-.lede{max-width:54ch;margin:26px 0 0;font-size:clamp(17px,2.2vw,19px);line-height:1.58;color:var(--ink-2)}
+.lede{max-width:min(50ch,50vw);margin:26px 0 0;font-size:clamp(17px,2.2vw,19px);line-height:1.58;color:#cfcbc2}
 .hero-cta{display:flex;flex-wrap:wrap;gap:13px;margin-top:30px}
-@media(max-width:560px){.hero-cta .btn{flex:1 1 100%}}
 .hero-note{
   margin:18px 0 0;font-family:"IBM Plex Mono",monospace;font-size:11px;
-  letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);
+  letter-spacing:.1em;text-transform:uppercase;color:#a29e95;
 }
-
-/* photo runs past the right edge of the grid */
-.hero-photo{position:relative;min-height:100%;margin:0;margin-right:calc(-1 * max(28px, (100vw - var(--maxw)) / 2 + 28px))}
-.hero-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%;display:block}
-.hero-photo .cap{
-  position:absolute;left:0;bottom:0;background:var(--ink);color:#fff;
-  font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:500;
-  letter-spacing:.18em;text-transform:uppercase;padding:12px 16px;
+/* phones and tablets: photo fills the top, text sits on the dark fade below it */
+@media(max-width:899px){
+  .hero{--ph:min(112vw,600px)}
+  .hero-media{left:0;width:100%;bottom:auto;height:var(--ph)}
+  .hero-media img{object-position:50% 22%}
+  .hero-media::after{background:linear-gradient(180deg,rgba(13,13,13,.5) 0%,rgba(13,13,13,0) 18%,rgba(13,13,13,0) 42%,rgba(13,13,13,.82) 74%,#0d0d0d 100%)}
+  .hero-copy{min-height:0;max-width:none;padding:calc(var(--ph) - 140px) 0 48px;display:block}
+  .lede{max-width:54ch}
 }
-.hero-photo .cap b{color:var(--gold);font-weight:600}
-@media(max-width:860px){
-  .hero .wrap{grid-template-columns:1fr;gap:0}
-  .hero-copy{padding:40px 0 36px}
-  .hero-photo{min-height:0;height:clamp(320px,62vw,480px);margin:0 -28px}
+@media(max-width:560px){
+  .crest{width:64px}
+  .hero-cta .btn{flex:1 1 100%}
 }
-@media(max-width:560px){.hero-photo{margin:0 -20px}}
-
 /* ---------------- facts ---------------- */
 .facts{background:var(--wash);border-bottom:1px solid var(--rule)}
 .facts .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
@@ -246,6 +249,9 @@ footer .fl img{width:22px;height:auto;flex:0 0 22px}
 <main>
 
   <section class="hero">
+    <div class="hero-media" aria-hidden="true">
+      <img src="keeper.webp" alt="" fetchpriority="high">
+    </div>
     <div class="wrap">
       <div class="hero-copy">
         <img class="crest" src="crest.webp" alt="Virginia Valor FC crest" width="78" height="104">
@@ -263,15 +269,11 @@ footer .fl img{width:22px;height:auto;flex:0 0 22px}
         <p class="tagline">For new and recreational keepers of every level</p>
         <p class="lede">Indoor goalkeeper training from Virginia Valor FC, Thursday nights at The Fieldhouse. Each session works on the technique keepers need in the moments that decide a match: making the save, and starting a quick counter-attack with their distribution.</p>
         <div class="hero-cta">
-          <a class="btn js-reg" href="#" target="_blank" rel="noopener">Register a keeper</a>
-          <a class="btn ghost" href="#blocks">See the dates</a>
+          <a class="btn gold js-reg" href="#" target="_blank" rel="noopener">Register a keeper</a>
+          <a class="btn ghost-lt" href="#blocks">See the dates</a>
         </div>
         <p class="hero-note">Ages U10 to U18 &middot; Open to all recreational goalkeepers</p>
       </div>
-      <figure class="hero-photo">
-        <img src="keeper.webp" alt="A Virginia Valor FC goalkeeper in a purple kit gathering a shot into his chest">
-        <figcaption class="cap"><b>Thursdays</b> &middot; 7 to 8 PM</figcaption>
-      </figure>
     </div>
   </section>
 
