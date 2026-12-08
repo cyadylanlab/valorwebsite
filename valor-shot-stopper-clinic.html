@@ -158,25 +158,13 @@ h2{font-weight:800;font-size:clamp(34px,5.2vw,54px);line-height:.95;letter-spaci
 .sec-head p{margin:18px 0 0;color:var(--ink-2);font-size:18px}
 .wash{background:var(--wash);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
 
-/* ---------------- focus: oversized side label + rows ---------------- */
-.focus{display:grid;grid-template-columns:150px minmax(0,1fr);gap:48px}
-.focus-side{position:relative;overflow:hidden}
-.focus-side span{
-  position:absolute;top:0;left:0;display:block;writing-mode:vertical-rl;transform:rotate(180deg);
-  font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:120px;line-height:.8;
-  text-transform:uppercase;color:transparent;-webkit-text-stroke:1.5px var(--rule);
-  letter-spacing:.02em;white-space:nowrap;
-}
-.work{display:grid;grid-template-columns:250px minmax(0,1fr);gap:36px;padding:26px 0 30px;border-top:2px solid var(--ink)}
+/* ---------------- focus rows ---------------- */
+.work{display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,2fr);gap:36px;padding:26px 0 30px;border-top:2px solid var(--ink)}
 .work:last-child{border-bottom:1px solid var(--rule)}
 .work h3{font-weight:800;font-size:clamp(24px,3vw,31px);overflow-wrap:normal;hyphens:none;line-height:1;letter-spacing:.014em}
 .work p{margin:0;color:var(--ink-2);max-width:60ch}
 .js-reveal .reveal .work:not(.in){opacity:0;transform:translateY(16px)}
 .work{transition:opacity .5s ease,transform .5s cubic-bezier(.2,.7,.3,1)}
-@media(max-width:860px){
-  .focus{grid-template-columns:1fr;gap:0}
-  .focus-side{display:none}
-}
 @media(max-width:620px){
   .work{grid-template-columns:1fr;gap:10px;padding:20px 0 24px}
 }
@@ -297,8 +285,7 @@ footer .fl img{width:22px;height:auto;flex:0 0 22px}
   </div>
 
   <section class="sec" id="focus">
-    <div class="wrap focus">
-      <div class="focus-side" aria-hidden="true"><span>Keeper</span></div>
+    <div class="wrap">
       <div>
         <div class="sec-head">
           <p class="eyebrow"><svg class="vee" viewBox="0 0 13 8" aria-hidden="true"><path d="M1 1l5.5 6L12 1"/></svg> The hour</p>
