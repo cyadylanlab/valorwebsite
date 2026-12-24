@@ -318,7 +318,10 @@ footer b{color:var(--cream);font-weight:500}
 </footer>
 
 <script>
-/* ---------- data, from the U9-U10 Sunday Winter Indoor sheet ---------- */
+/* ---------- data ----------
+   Rosters load live from the U9-U10 Sunday Winter Indoor sheet (see the end of this script).
+   The names below are only a backup, shown if the sheet cannot be reached.
+   The schedule (SCH) is still typed in here. */
 const ROST={
  U9:{
   "USA":["Samyuv Niraula","William Vodi","Zaeem Zakaria","Jaiden Justiniano","Danny Graham","Robert Hayden","Jude Al Midani"],
@@ -396,9 +399,13 @@ function teamWeek(age,team,w){
 const teams=[];
 AGES.forEach(a=>Object.keys(ROST[a]).forEach(t=>teams.push({age:a,team:t,id:a+'-'+t})));
 const players=[];
-teams.forEach(T=>ROST[T.age][T.team].forEach((n,i)=>players.push({n,age:T.age,team:T.team,i})));
-document.querySelector('[data-count]').innerHTML=players.length+' players &nbsp;|&nbsp; '+
-  AGES.map(a=>Object.values(ROST[a]).flat().length+' '+a).join(' &nbsp;|&nbsp; ');
+function buildPlayers(){
+  players.length=0;
+  teams.forEach(T=>ROST[T.age][T.team].forEach((n,i)=>players.push({n,age:T.age,team:T.team,i})));
+  document.querySelector('[data-count]').innerHTML=players.length+' players &nbsp;|&nbsp; '+
+    AGES.map(a=>Object.values(ROST[a]).flat().length+' '+a).join(' &nbsp;|&nbsp; ');
+}
+buildPlayers();
 
 /* ---------- calendar ---------- */
 function evFor(age,team,w){
@@ -478,7 +485,9 @@ function finText(age){
   const f=[...new Set(FIN[age])];
   return f.length===1?tFull(f[0]):f.map(h12).join(', ').replace(/, ([^,]*)$/,' or $1')+' PM';
 }
-function show(p){
+let shown=null;
+function show(p,quiet){
+  shown=p;
   const r=ROST[p.age][p.team];
   let w='';
   for(let i=0;i<8;i++){
@@ -495,7 +504,7 @@ function show(p){
     '<div class="cardbody"><ul class="wklist">'+w+'</ul>'+calBlock(p.age,p.team)+
     '<div class="mates"><span class="mono">Team roster</span><ul>'+m+'</ul></div></div>';
   card.classList.add('on');
-  card.scrollIntoView({block:'nearest',behavior:'smooth'});
+  if(!quiet)card.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 q.addEventListener('input',()=>{
   const v=q.value.trim().toLowerCase();
@@ -526,7 +535,9 @@ function gameHtml(age,g){
 function gamesHtml(w,h){
   return '<div class="games">'+AGES.flatMap(a=>gamesAt(a,w,h).map(g=>gameHtml(a,g))).join('')+'</div>';
 }
+let curWeek=0;
 function week(w){
+  curWeek=w;
   [...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===w));
   document.getElementById('wkdate').innerHTML=dLong(w)+(w===7?'<small>Finals day. Pairings follow the Week 7 standings.</small>':'');
   const hrs=[...new Set(AGES.flatMap(a=>w===7?FIN[a]:SCH[a][w].map(g=>g[0])))].sort((a,b)=>a-b);
@@ -570,6 +581,46 @@ function teamList(age,el){
 }
 teamList('U9',document.getElementById('t9'));
 teamList('U10',document.getElementById('t10'));
+
+/* ---------- live rosters from the Google Sheet ----------
+   Each roster tab: team name in column A, one player per cell to the right.
+   The sheet must stay shared as "Anyone with the link: Viewer".
+   Tabs are found by gid, so they can be renamed but not deleted and remade. */
+const SHEET='1MWbrB1ZDZ3PVb3h4ERcj81IBMF-8H11yrt3vWrd9SQY';
+const TABS={U9:'0',U10:'1825862988'};
+function applyRoster(age,res){
+  if(!res||res.status==='error'||!res.table)return;
+  const clean=c=>c&&c.v!=null?String(c.v).replace(/\s+/g,' ').trim():'';
+  let changed=false;
+  res.table.rows.forEach(row=>{
+    const cells=(row.c||[]).map(clean);
+    const team=Object.keys(ROST[age]).find(t=>t.toLowerCase()===(cells[0]||'').toLowerCase());
+    const names=cells.slice(1).filter(Boolean);
+    if(!team||!names.length||names.join('|')===ROST[age][team].join('|'))return;
+    ROST[age][team]=names;changed=true;
+  });
+  if(!changed)return;
+  buildPlayers();
+  const el=document.getElementById(age==='U9'?'t9':'t10');
+  const open=[...el.children].map(d=>d.open);
+  teamList(age,el);
+  [...el.children].forEach((d,i)=>{d.open=open[i];});
+  week(curWeek);
+  if(q.value.trim().length>1)q.dispatchEvent(new Event('input'));
+  if(shown){
+    const p=players.find(x=>x.n===shown.n&&x.age===shown.age);
+    if(p)show(p,true);else{shown=null;card.classList.remove('on');card.innerHTML='';}
+  }
+}
+AGES.forEach(age=>{
+  const cb='valorRoster'+age;
+  window[cb]=res=>applyRoster(age,res);
+  const sc=document.createElement('script');
+  sc.async=true;
+  sc.src='https://docs.google.com/spreadsheets/d/'+SHEET+'/gviz/tq?tqx=out:json;responseHandler:'+cb+
+    '&headers=0&gid='+TABS[age]+'&t='+Date.now();
+  document.head.appendChild(sc);
+});
 </script>
 </body>
 </html>
