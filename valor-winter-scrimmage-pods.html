@@ -51,7 +51,6 @@ section{padding:clamp(40px,7vw,86px) 0;border-bottom:1px solid var(--line);scrol
 section:focus{outline:none}
 .sechead{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:8px}
 .sechead h2{font-size:clamp(32px,5.6vw,58px)}
-.sechead .num{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--gold);padding-bottom:6px;font-weight:600}
 .subhead{color:var(--muted);max-width:60ch;margin:10px 0 0;font-size:16px}
 
 /* ---------- 1. lookup ---------- */
@@ -114,6 +113,8 @@ table.season thead th em{display:block;font-style:normal;color:#8A857C;margin-to
   font-weight:600;text-transform:uppercase;transition:background .15s,color .15s,border-color .15s}
 .weektabs button:hover{border-color:var(--ink)}
 .weektabs button[aria-pressed=true]{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.weektabs button em{display:block;font-style:normal;font-size:9px;letter-spacing:.08em;color:var(--muted);margin-top:4px}
+.weektabs button[aria-pressed=true] em{color:var(--brass)}
 .lanehead{display:none;grid-template-columns:var(--lanecols);gap:0 clamp(14px,2vw,26px);border-bottom:2px solid var(--ink);padding-bottom:8px}
 .lanehead span:nth-child(2){color:var(--gold)}
 .lanehead span:nth-child(3){color:var(--gold)}
@@ -129,7 +130,7 @@ table.season thead th em{display:block;font-style:normal;color:#8A857C;margin-to
 
 /* ---------- 3. season grid ---------- */
 #season{background:var(--ink);color:var(--cream);border-bottom:0}
-#season .sechead .num,#season .lede .rule{color:var(--brass)}
+#season .lede .rule{color:var(--brass)}
 #season .subhead{color:#AFAAA1}
 .gridwrap{margin-top:clamp(22px,3vw,34px);overflow-x:auto;-webkit-overflow-scrolling:touch}
 .gtitle{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:22px;color:var(--gold);
@@ -235,14 +236,14 @@ footer b{color:var(--cream);font-weight:500}
 
 <section id="find">
   <div class="wrap">
-    <div class="sechead"><span class="num">01</span><h2>Find a player</h2></div>
+    <div class="sechead"><h2>Find a player</h2></div>
     <p class="subhead">Type a first or last name to get their pod, their court, and all eight game times.</p>
     <div class="findgrid">
       <div class="searchbox">
         <label class="mono" for="q">Player name</label>
         <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Start typing" aria-describedby="qhelp">
         <ul class="hits" id="hits" aria-live="polite"></ul>
-        <p id="qhelp" class="mono" style="color:var(--muted);margin-top:12px">172 players &nbsp;|&nbsp; 76 girls &nbsp;|&nbsp; 96 boys</p>
+        <p id="qhelp" class="mono" style="color:var(--muted);margin-top:12px">174 players &nbsp;|&nbsp; 77 girls &nbsp;|&nbsp; 97 boys</p>
       </div>
       <div class="sidenote">
         <p><strong>Girls play on Court 1 and boys play on Court 2</strong>, in every slot and every week. Pods are fixed for the whole eight weeks, so a player keeps the same pod and the same teammates throughout. Only the opponent and the time change.</p>
@@ -254,7 +255,7 @@ footer b{color:var(--cream);font-weight:500}
 
 <section id="week">
   <div class="wrap">
-    <div class="sechead"><span class="num">02</span><h2>Week by week</h2></div>
+    <div class="sechead"><h2>Week by week</h2></div>
     <p class="subhead">The full morning for one week. Pick a week to see all ten games across both courts.</p>
     <div class="weektabs" id="weektabs" role="group" aria-label="Choose a week"></div>
     <div class="wkdate" id="wkdate"></div>
@@ -265,7 +266,7 @@ footer b{color:var(--cream);font-weight:500}
 
 <section id="season">
   <div class="wrap">
-    <div class="sechead"><span class="num">03</span><h2>All eight weeks</h2></div>
+    <div class="sechead"><h2>All eight weeks</h2></div>
     <p class="subhead">Every pod's season on one grid. Each cell shows the opponent and the kickoff time for that week.</p>
     <div class="gtitle">Girls, Court 1</div>
     <div class="gridwrap"><table class="season" id="gseason"></table></div>
@@ -277,7 +278,7 @@ footer b{color:var(--cream);font-weight:500}
 
 <section id="pods">
   <div class="wrap">
-    <div class="sechead"><span class="num">04</span><h2>Pods and rosters</h2></div>
+    <div class="sechead"><h2>Pods and rosters</h2></div>
     <p class="subhead">Tap a pod to see its roster and add its games to a calendar.</p>
     <div class="podcols">
       <div><div class="colhead">Girls</div><div id="gpods"></div></div>
@@ -288,7 +289,7 @@ footer b{color:var(--cream);font-weight:500}
 
 <section id="notes">
   <div class="wrap">
-    <div class="sechead"><span class="num">05</span><h2>Good to know</h2></div>
+    <div class="sechead"><h2>Good to know</h2></div>
     <div class="notegrid">
       <div class="note">
         <h3>No session February 20</h3>
@@ -305,14 +306,15 @@ footer b{color:var(--cream);font-weight:500}
 <footer>
   <div class="wrap">
     <span><b>Virginia Valor FC</b> &nbsp;|&nbsp; Winter Scrimmage Pods 2026-27</span>
-    <span>Two courts &nbsp;|&nbsp; Five slots &nbsp;|&nbsp; Eight weeks &nbsp;|&nbsp; Build 9</span>
+    <span>Two courts &nbsp;|&nbsp; Five slots &nbsp;|&nbsp; Eight weeks &nbsp;|&nbsp; Build 12</span>
   </div>
 </footer>
 
 <script>
-const D={"T":["8:00-9:00","9:00-10:00","10:00-11:00","11:00-12:00","12:00-1:00"],"P":{"G1":{"n":"Girls Pod 1","sex":"G","court":1,"r":[["Alyssa Rutland",0],["Piper Elgert",0],["Grace Covey",0],["Avery Merry",0],["Railey Chiang-Krobot",1],["Ruah Lee",1],["Josephine Palmer",1],["Eden Kim",1]],"s":[[2,"G10"],[0,"G9"],[4,"G8"],[3,"G7"],[1,"G6"],[0,"G5"],[4,"G4"],[2,"G3"]]},"G2":{"n":"Girls Pod 2","sex":"G","court":1,"r":[["Elizabeth Thorstad",0],["Renata Harriford",0],["Julianne Kelly",0],["Carly Deal",0],["Sloane Lewis",1],["Sadie Fullen",1],["Melissa Li",1],["Elin Myers",1]],"s":[[4,"G9"],[2,"G7"],[3,"G5"],[0,"G3"],[4,"G10"],[1,"G8"],[2,"G6"],[0,"G4"]]},"G3":{"n":"Girls Pod 3","sex":"G","court":1,"r":[["Ella Norrington",0],["Samantha Larson",0],["Lily Doyle",0],["Chloe Martin",0],["Avery Fuerst",1],["Sofia Kim",1],["Myra Nannapaneni",1],["Nyeli Espinoza",1]],"s":[[1,"G8"],[4,"G6"],[2,"G4"],[0,"G2"],[3,"G9"],[4,"G7"],[1,"G5"],[2,"G1"]]},"G4":{"n":"Girls Pod 4","sex":"G","court":1,"r":[["Isla Newbold",0],["Zaina Phillips",0],["Lois Lee",0],["Emmanuelle McCausland",0],["Brooke Craddock",1],["Adelaide Weeks",1],["Nyra Daughtry",1],["Sophia Kalifa",1]],"s":[[3,"G7"],[1,"G5"],[2,"G3"],[1,"G10"],[0,"G8"],[3,"G6"],[4,"G1"],[0,"G2"]]},"G5":{"n":"Girls Pod 5","sex":"G","court":1,"r":[["Mackayla Sobota",0],["Arabella Thomas",0],["Mackenzie Fraser",0],["Layan Alkhujah",0],["Cameron Seitz",1],["Alyssa Wakefield",1],["Olivia Osborne",1],["Thaliya Padmanabhan",1]],"s":[[0,"G6"],[1,"G4"],[3,"G2"],[4,"G9"],[2,"G7"],[0,"G1"],[1,"G3"],[3,"G10"]]},"G6":{"n":"Girls Pod 6","sex":"G","court":1,"r":[["Madeline Buffa",0],["Ava Determan",0],["Madeline Van Aken",0],["Mary Downes",0],["Emmy O'Neil",1],["Audrey Lininger",1],["Abby Deysher",1],["Veronica Jones",1]],"s":[[0,"G5"],[4,"G3"],[0,"G10"],[2,"G8"],[1,"G1"],[3,"G4"],[2,"G2"],[1,"G9"]]},"G7":{"n":"Girls Pod 7","sex":"G","court":1,"r":[["Madison Hansel",0],["Carly Blackwell",0],["Mira Kanaan",0],["Penelope Cruz Diaz",0],["Faith Sackie",1],["Avery Anderson",1],["Abigail Cullerot",1]],"s":[[3,"G4"],[2,"G2"],[1,"G9"],[3,"G1"],[2,"G5"],[4,"G3"],[0,"G10"],[4,"G8"]]},"G8":{"n":"Girls Pod 8","sex":"G","court":1,"r":[["Molly Lawson",0],["Danya Cushing",0],["Natalia Aponte",0],["Savannah Rahi",0],["Greta Macchio",1],["Claire Shoemaker",1],["Amelia Poole",1]],"s":[[1,"G3"],[3,"G10"],[4,"G1"],[2,"G6"],[0,"G4"],[1,"G2"],[3,"G9"],[4,"G7"]]},"G9":{"n":"Girls Pod 9","sex":"G","court":1,"r":[["Paige DiSabato",0],["Emma Pomerantz",0],["Tisa Shrestha",0],["Taylor Evans",0],["Lauren Garver",1],["Fiona Hoy",1],["Celine Kalifa",1]],"s":[[4,"G2"],[0,"G1"],[1,"G7"],[4,"G5"],[3,"G3"],[2,"G10"],[3,"G8"],[1,"G6"]]},"G10":{"n":"Girls Pod 10","sex":"G","court":1,"r":[["Paris Vongsaly",0],["Estella Liu",0],["Alina El-Bardisi",0],["Madison Hennessy",1],["Olivia Epperson",1],["Isabelle Massey",1],["Colette Raucci",1]],"s":[[2,"G1"],[3,"G8"],[0,"G6"],[1,"G4"],[4,"G2"],[2,"G9"],[0,"G7"],[3,"G5"]]},"B1":{"n":"Boys Pod 1","sex":"B","court":2,"r":[["Aaron Alabi",0],["Ryan Page",0],["Finley Vance",0],["Benjamin Hoke",0],["Mateo Gonzales",0],["Ethan Hanlon",1],["Aaron Dannels",1],["Reed Christie",1],["Liam Choi",1],["Graham Miller",1]],"s":[[4,"B10"],[3,"B9"],[0,"B8"],[2,"B7"],[1,"B6"],[3,"B5"],[0,"B4"],[4,"B3"]]},"B2":{"n":"Boys Pod 2","sex":"B","court":2,"r":[["Cameron Sorensen",0],["Tuguldur Maingerel",0],["Kevin Garcia-Tellez",0],["Caleb Willerth",0],["Oliver Mudd",0],["Evan Santo Domingo",1],["Adam Wakefield",1],["Siddhant Thakkar",1],["Luke Keller",1],["Mateo Garces",1]],"s":[[0,"B9"],[4,"B7"],[2,"B5"],[3,"B3"],[0,"B10"],[1,"B8"],[4,"B6"],[2,"B4"]]},"B3":{"n":"Boys Pod 3","sex":"B","court":2,"r":[["Easton Heggestad",0],["Ved Mariyappa",0],["Lukas Luft",0],["Carter DeKeuster",0],["Tharun Aadithya Nandhakumar",0],["Jacob Barry",1],["Alejandro Machado",1],["Tucker Duff",1],["Nathan Croot",1],["Mateo Patricio",1]],"s":[[1,"B8"],[0,"B6"],[4,"B4"],[3,"B2"],[2,"B9"],[0,"B7"],[1,"B5"],[4,"B1"]]},"B4":{"n":"Boys Pod 4","sex":"B","court":2,"r":[["Emmanuel Tovar Chara",0],["Vincent Nguyen",0],["Max Manuel",0],["Ellis Hall",0],["Daniel Iskander",0],["Nicholas Tzirimis",1],["Caden Kistner",1],["Alexander Dabidian",1],["Nicholas Feuling",1],["Paul Hwang",1]],"s":[[3,"B7"],[1,"B5"],[4,"B3"],[1,"B10"],[3,"B8"],[2,"B6"],[0,"B1"],[2,"B2"]]},"B5":{"n":"Boys Pod 5","sex":"B","court":2,"r":[["Jaxon Morris",0],["Adrian House",0],["Oliver Mendel",0],["Ethan Dong",0],["Patrick Evon",0],["Noah Jang",1],["Carter Yeh",1],["Evan Lin",1],["Samuel Lee",1],["Royce Jisung Lee",1]],"s":[[2,"B6"],[1,"B4"],[2,"B2"],[0,"B9"],[4,"B7"],[3,"B1"],[1,"B3"],[3,"B10"]]},"B6":{"n":"Boys Pod 6","sex":"B","court":2,"r":[["Justin Kroopnick",0],["Alex Avetisyan",0],["Oliver Pelaez",0],["Everett Bell",0],["Shayan George",0],["Oghlan Zurki",1],["Dhruv Kashyap",1],["Gabe Wood",1],["Vihaan Chugh",1],["Turbold Gantsogt",1]],"s":[[2,"B5"],[0,"B3"],[3,"B10"],[4,"B8"],[1,"B1"],[2,"B4"],[4,"B2"],[1,"B9"]]},"B7":{"n":"Boys Pod 7","sex":"B","court":2,"r":[["Mario Julian Fajardo Martinez",0],["Anthony Shin",0],["Ryan Hurley",0],["Grant Bach",0],["Charles Berndsen",1],["Santino Bustinza",1],["Finn Haney",1],["Grayson Carey",1],["Alex VanYperen",1]],"s":[[3,"B4"],[4,"B2"],[1,"B9"],[2,"B1"],[4,"B5"],[0,"B3"],[2,"B10"],[0,"B8"]]},"B8":{"n":"Boys Pod 8","sex":"B","court":2,"r":[["Marlon Screen",0],["Aryan Kamawal",0],["Wyatt Ehrman",0],["Leo Zhang",0],["Dechlan McCarty",1],["Vivaan Dandyala",1],["Hiro Tanaka",1],["Humza Rawn",1],["Brandon Kim",1]],"s":[[1,"B3"],[2,"B10"],[0,"B1"],[4,"B6"],[3,"B4"],[1,"B2"],[3,"B9"],[0,"B7"]]},"B9":{"n":"Boys Pod 9","sex":"B","court":2,"r":[["Nathan Glaser",0],["Bradyn Bastian",0],["Artin Bashardoust",0],["Logan Nguyen",0],["Enoch Lee",1],["William Sukhbaatar",1],["Jacob Solomon",1],["Jace Muessig",1],["Dhanvik Dhakshin",1]],"s":[[0,"B2"],[3,"B1"],[1,"B7"],[0,"B5"],[2,"B3"],[4,"B10"],[3,"B8"],[1,"B6"]]},"B10":{"n":"Boys Pod 10","sex":"B","court":2,"r":[["Omar Zeroual",0],["Carter Bernys",0],["Austin Flory",0],["Martin Beardsley",0],["Enzo Monsalve",1],["Yunus Emre Musa",1],["Matthew Epley",1],["Jacob Ordonez Sanchez",1],["Diego Diaz Cortez",1]],"s":[[4,"B1"],[2,"B8"],[3,"B6"],[1,"B4"],[0,"B2"],[4,"B9"],[2,"B7"],[3,"B5"]]}}};
+const D={"T":["8:00-9:00","9:00-10:00","10:00-11:00","11:00-12:00","12:00-1:00"],"P":{"G1":{"n":"Girls Pod 1","sex":"G","court":1,"r":[["Alyssa Rutland",0],["Piper Elgert",0],["Grace Covey",0],["Avery Merry",0],["Railey Chiang-Krobot",1],["Ruah Lee",1],["Josephine Palmer",1],["Eden Kim",1]],"s":[[2,"G10"],[0,"G9"],[4,"G8"],[3,"G7"],[1,"G6"],[0,"G5"],[4,"G4"],[2,"G3"]]},"G2":{"n":"Girls Pod 2","sex":"G","court":1,"r":[["Elizabeth Thorstad",0],["Renata Harriford",0],["Julianne Kelly",0],["Carly Deal",0],["Sloane Lewis",1],["Sadie Fullen",1],["Melissa Li",1],["Elin Myers",1]],"s":[[4,"G9"],[2,"G7"],[3,"G5"],[0,"G3"],[4,"G10"],[1,"G8"],[2,"G6"],[0,"G4"]]},"G3":{"n":"Girls Pod 3","sex":"G","court":1,"r":[["Ella Norrington",0],["Samantha Larson",0],["Lily Doyle",0],["Chloe Martin",0],["Avery Fuerst",1],["Sofia Kim",1],["Myra Nannapaneni",1],["Nyeli Espinoza",1]],"s":[[1,"G8"],[4,"G6"],[2,"G4"],[0,"G2"],[3,"G9"],[4,"G7"],[1,"G5"],[2,"G1"]]},"G4":{"n":"Girls Pod 4","sex":"G","court":1,"r":[["Isla Newbold",0],["Zaina Phillips",0],["Lois Lee",0],["Emmanuelle McCausland",0],["Brooke Craddock",1],["Adelaide Weeks",1],["Nyra Daughtry",1],["Sophia Kalifa",1]],"s":[[3,"G7"],[1,"G5"],[2,"G3"],[1,"G10"],[0,"G8"],[3,"G6"],[4,"G1"],[0,"G2"]]},"G5":{"n":"Girls Pod 5","sex":"G","court":1,"r":[["Mackayla Sobota",0],["Arabella Thomas",0],["Mackenzie Fraser",0],["Layan Alkhujah",0],["Cameron Seitz",1],["Alyssa Wakefield",1],["Olivia Osborne",1],["Thaliya Padmanabhan",1],["Ava Seitz",2]],"s":[[0,"G6"],[1,"G4"],[3,"G2"],[4,"G9"],[2,"G7"],[0,"G1"],[1,"G3"],[3,"G10"]]},"G6":{"n":"Girls Pod 6","sex":"G","court":1,"r":[["Madeline Buffa",0],["Ava Determan",0],["Madeline Van Aken",0],["Mary Downes",0],["Emmy O'Neil",1],["Audrey Lininger",1],["Abby Deysher",1],["Veronica Jones",1]],"s":[[0,"G5"],[4,"G3"],[0,"G10"],[2,"G8"],[1,"G1"],[3,"G4"],[2,"G2"],[1,"G9"]]},"G7":{"n":"Girls Pod 7","sex":"G","court":1,"r":[["Madison Hansel",0],["Carly Blackwell",0],["Mira Kanaan",0],["Penelope Cruz Diaz",0],["Faith Sackie",1],["Avery Anderson",1],["Abigail Cullerot",1]],"s":[[3,"G4"],[2,"G2"],[1,"G9"],[3,"G1"],[2,"G5"],[4,"G3"],[0,"G10"],[4,"G8"]]},"G8":{"n":"Girls Pod 8","sex":"G","court":1,"r":[["Molly Lawson",0],["Danya Cushing",0],["Natalia Aponte",0],["Savannah Rahi",0],["Greta Macchio",1],["Claire Shoemaker",1],["Amelia Poole",1]],"s":[[1,"G3"],[3,"G10"],[4,"G1"],[2,"G6"],[0,"G4"],[1,"G2"],[3,"G9"],[4,"G7"]]},"G9":{"n":"Girls Pod 9","sex":"G","court":1,"r":[["Paige DiSabato",0],["Emma Pomerantz",0],["Tisa Shrestha",0],["Taylor Evans",0],["Lauren Garver",1],["Fiona Hoy",1],["Celine Kalifa",1]],"s":[[4,"G2"],[0,"G1"],[1,"G7"],[4,"G5"],[3,"G3"],[2,"G10"],[3,"G8"],[1,"G6"]]},"G10":{"n":"Girls Pod 10","sex":"G","court":1,"r":[["Paris Vongsaly",0],["Estella Liu",0],["Alina El-Bardisi",0],["Madison Hennessy",1],["Olivia Epperson",1],["Isabelle Massey",1],["Colette Raucci",1]],"s":[[2,"G1"],[3,"G8"],[0,"G6"],[1,"G4"],[4,"G2"],[2,"G9"],[0,"G7"],[3,"G5"]]},"B1":{"n":"Boys Pod 1","sex":"B","court":2,"r":[["Aaron Alabi",0],["Ryan Page",0],["Finley Vance",0],["Benjamin Hoke",0],["Mateo Gonzales",0],["Ethan Hanlon",1],["Aaron Dannels",1],["Reed Christie",1],["Liam Choi",1],["Graham Miller",1]],"s":[[4,"B10"],[3,"B9"],[0,"B8"],[2,"B7"],[1,"B6"],[3,"B5"],[0,"B4"],[4,"B3"]]},"B2":{"n":"Boys Pod 2","sex":"B","court":2,"r":[["Cameron Sorensen",0],["Tuguldur Maingerel",0],["Kevin Garcia-Tellez",0],["Caleb Willerth",0],["Oliver Mudd",0],["Evan Santo Domingo",1],["Adam Wakefield",1],["Siddhant Thakkar",1],["Luke Keller",1],["Mateo Garces",1]],"s":[[0,"B9"],[4,"B7"],[2,"B5"],[3,"B3"],[0,"B10"],[1,"B8"],[4,"B6"],[2,"B4"]]},"B3":{"n":"Boys Pod 3","sex":"B","court":2,"r":[["Easton Heggestad",0],["Ved Mariyappa",0],["Lukas Luft",0],["Carter DeKeuster",0],["Tharun Aadithya Nandhakumar",0],["Jacob Barry",1],["Alejandro Machado",1],["Tucker Duff",1],["Nathan Croot",1],["Mateo Patricio",1]],"s":[[1,"B8"],[0,"B6"],[4,"B4"],[3,"B2"],[2,"B9"],[0,"B7"],[1,"B5"],[4,"B1"]]},"B4":{"n":"Boys Pod 4","sex":"B","court":2,"r":[["Emmanuel Tovar Chara",0],["Vincent Nguyen",0],["Max Manuel",0],["Ellis Hall",0],["Daniel Iskander",0],["Nicholas Tzirimis",1],["Caden Kistner",1],["Alexander Dabidian",1],["Nicholas Feuling",1],["Paul Hwang",1]],"s":[[3,"B7"],[1,"B5"],[4,"B3"],[1,"B10"],[3,"B8"],[2,"B6"],[0,"B1"],[2,"B2"]]},"B5":{"n":"Boys Pod 5","sex":"B","court":2,"r":[["Jaxon Morris",0],["Adrian House",0],["Oliver Mendel",0],["Ethan Dong",0],["Patrick Evon",0],["Noah Jang",1],["Carter Yeh",1],["Evan Lin",1],["Samuel Lee",1],["Royce Jisung Lee",1]],"s":[[2,"B6"],[1,"B4"],[2,"B2"],[0,"B9"],[4,"B7"],[3,"B1"],[1,"B3"],[3,"B10"]]},"B6":{"n":"Boys Pod 6","sex":"B","court":2,"r":[["Justin Kroopnick",0],["Alex Avetisyan",0],["Oliver Pelaez",0],["Everett Bell",0],["Shayan George",0],["Oghlan Zurki",1],["Dhruv Kashyap",1],["Gabe Wood",1],["Vihaan Chugh",1],["Turbold Gantsogt",1],["Zoklan Zurki",0]],"s":[[2,"B5"],[0,"B3"],[3,"B10"],[4,"B8"],[1,"B1"],[2,"B4"],[4,"B2"],[1,"B9"]]},"B7":{"n":"Boys Pod 7","sex":"B","court":2,"r":[["Mario Julian Fajardo Martinez",0],["Anthony Shin",0],["Ryan Hurley",0],["Grant Bach",0],["Charles Berndsen",1],["Santino Bustinza",1],["Finn Haney",1],["Grayson Carey",1],["Alex VanYperen",1]],"s":[[3,"B4"],[4,"B2"],[1,"B9"],[2,"B1"],[4,"B5"],[0,"B3"],[2,"B10"],[0,"B8"]]},"B8":{"n":"Boys Pod 8","sex":"B","court":2,"r":[["Marlon Screen",0],["Aryan Kamawal",0],["Wyatt Ehrman",0],["Leo Zhang",0],["Dechlan McCarty",1],["Vivaan Dandyala",1],["Hiro Tanaka",1],["Humza Rawn",1],["Brandon Kim",1]],"s":[[1,"B3"],[2,"B10"],[0,"B1"],[4,"B6"],[3,"B4"],[1,"B2"],[3,"B9"],[0,"B7"]]},"B9":{"n":"Boys Pod 9","sex":"B","court":2,"r":[["Nathan Glaser",0],["Bradyn Bastian",0],["Artin Bashardoust",0],["Logan Nguyen",0],["Enoch Lee",1],["William Sukhbaatar",1],["Jacob Solomon",1],["Jace Muessig",1],["Dhanvik Dhakshin",1]],"s":[[0,"B2"],[3,"B1"],[1,"B7"],[0,"B5"],[2,"B3"],[4,"B10"],[3,"B8"],[1,"B6"]]},"B10":{"n":"Boys Pod 10","sex":"B","court":2,"r":[["Omar Zeroual",0],["Carter Bernys",0],["Austin Flory",0],["Martin Beardsley",0],["Enzo Monsalve",1],["Yunus Emre Musa",1],["Matthew Epley",1],["Jacob Ordonez Sanchez",1],["Diego Diaz Cortez",1]],"s":[[4,"B1"],[2,"B8"],[3,"B6"],[1,"B4"],[0,"B2"],[4,"B9"],[2,"B7"],[3,"B5"]]}}};
 const P=D.P,T=D.T;
-const AG=['U11','U12'];
+const AG=['U11','U12','U10'];
+const ageMix=(r,sep)=>[2,0,1].map(a=>[a,r.filter(x=>x[1]===a).length]).filter(x=>x[1]).map(x=>x[1]+' '+AG[x[0]]).join(sep);
 const DATES=['2027-01-02','2027-01-09','2027-01-16','2027-01-23','2027-01-30','2027-02-06','2027-02-13','2027-02-27'];
 const MON=['January','February'],MS=['Jan','Feb'];
 const dObj=i=>{const[y,m,d]=DATES[i].split('-').map(Number);return{y:y,m:m,d:d}};
@@ -412,7 +414,7 @@ function render(list){
   });
 }
 function show(p){
-  const pod=P[p.pod],u11=pod.r.filter(r=>r[1]===0).length;
+  const pod=P[p.pod];
   let w='';
   pod.s.forEach((s,i)=>{
     w+='<li><span class="w">Week '+(i+1)+'<em>'+dShort(i)+'</em></span><span class="t">'+T[s[0]]+'</span><span class="o">vs '+P[s[1]].n+'</span></li>';
@@ -425,7 +427,7 @@ function show(p){
     '<div class="cardtop"><div><div class="who">'+p.n+'</div><div class="mono meta">'+AG[p.a]+'</div></div>'+
     '<div><div class="pod">'+pod.n+'</div><div class="mono meta">Court '+pod.court+' &nbsp;|&nbsp; '+pod.r.length+' players</div></div></div>'+
     '<div class="cardbody"><ul class="wklist">'+w+'</ul>'+calBlock(p.pod)+
-    '<div class="mates"><span class="mono">Pod roster &middot; '+u11+' U11, '+(pod.r.length-u11)+' U12</span><ul>'+m+'</ul></div></div>';
+    '<div class="mates"><span class="mono">Pod roster &middot; '+ageMix(pod.r,', ')+'</span><ul>'+m+'</ul></div></div>';
   card.classList.add('on');
   card.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
@@ -463,7 +465,7 @@ function cell(id,w,court){
 }
 for(let i=0;i<8;i++){
   const b=document.createElement('button');
-  b.type='button';b.textContent='Week '+(i+1);b.onclick=()=>week(i);
+  b.type='button';b.innerHTML='Week '+(i+1)+'<em>'+dShort(i)+'</em>';b.onclick=()=>week(i);
   tabs.appendChild(b);
 }
 week(0);
@@ -489,9 +491,9 @@ grid('B',document.getElementById('bseason'));
 function podlist(sex,el){
   let h='';
   ids.filter(id=>P[id].sex===sex).forEach(id=>{
-    const p=P[id],u11=p.r.filter(r=>r[1]===0).length;
+    const p=P[id];
     h+='<details class="pod"><summary><span class="pn">'+p.n.replace(/^(Girls|Boys) /,'')+'</span>'+
-      '<span class="pmeta">'+p.r.length+' players<em>'+u11+' U11 &middot; '+(p.r.length-u11)+' U12</em></span></summary><ul class="roster">';
+      '<span class="pmeta">'+p.r.length+' players<em>'+ageMix(p.r,' &middot; ')+'</em></span></summary><ul class="roster">';
     p.r.forEach(r=>{
       h+='<li><span class="rn">'+r[0]+'</span><span class="ra">'+AG[r[1]]+'</span></li>';
     });
